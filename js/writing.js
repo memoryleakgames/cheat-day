@@ -65,7 +65,7 @@
       { id: "god", name: "God mode", code: ["U", "D", "U", "D", "G"], desc: "Nothing can hurt you.", emoji: "🛡️" },
       { id: "lives", name: "99 lives", code: ["L", "R", "L", "R", "9", "9"], desc: "Dying is now more of a suggestion.", emoji: "❤️" },
       { id: "slow", name: "Bullet time", code: ["D", "D", "D", "T"], desc: "Everything but you at 30% speed.", emoji: "🐢" },
-      { id: "tiny", name: "Tiny ship", code: ["L", "L", "D", "D", "L"], desc: "Your ship shrinks. So does its hitbox.", emoji: "🤏" },
+      { id: "tiny", name: "Tiny ship", code: ["L", "L", "D", "D", "I"], desc: "Your ship shrinks. So does its hitbox.", emoji: "🤏" },
       { id: "giant", name: "Giant shots", code: ["R", "R", "U", "U", "B"], desc: "Your shots are enormous.", emoji: "🔫" },
       { id: "power", name: "All power-ups", code: ["U", "R", "D", "L", "K"], desc: "Full signal, forever.", emoji: "⚡" },
       { id: "bighead", name: "Big-head mode", code: ["L", "U", "R", "U", "H"], desc: "Every enemy gets a huge head. Easier to hit.", emoji: "👤" },

@@ -156,7 +156,8 @@
   let codeBuf = [];
   function codeKey(e) {
     const map = { ArrowUp: "U", ArrowDown: "D", ArrowLeft: "L", ArrowRight: "R" };
-    const k = map[e.key] || (e.key && e.key.length === 1 ? e.key.toUpperCase() : null);
+    let k = map[e.key] || (e.key && e.key.length === 1 ? e.key.toUpperCase() : null);
+    if (!map[e.key] && "UDLR".indexOf(k) >= 0) k = "key" + k; // the letters U D L R must not count as arrows
     if (!k) return;
     codeBuf.push(k);
     if (codeBuf.length > 10) codeBuf.shift();
