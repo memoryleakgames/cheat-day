@@ -2,7 +2,9 @@
    World units: the play area is always 360 tall; its width (run.W) follows the screen's shape.
    new CD.Run({ cheats, onEvent }) → run.start(0) → each frame run.update(dt, input) and CD.render(ctx, run, ...).
    Events sent to onEvent(name, data): stageStart, stageClear, bossPhase, death, lifeLost, continue, won, bomb,
-   pickup, ring, boom, shoot, cheatPower. */
+   pickup, ring, boom, shoot, meet {type, intro}.
+   A stage ends in state "clear" and waits for nextStage() (the stage clear card). The first time a type of alien
+   comes on screen (opts.met says which you've met) the world drops into slow motion for its intro card (run.intro). */
 (function () {
   "use strict";
   const CD = (window.CD = window.CD || {});
@@ -14,31 +16,35 @@
     SHIP_SPEED: 240,        // keyboard speed, units/s
     MOUSE_SPEED: 520,       // the most the ship moves per second when following the mouse
     TOUCH_GAIN: 1.3,        // ship moves this much per unit the thumb moves
-    FIRE_RATE: [0, 11, 11, 12, 13],
+    FIRE_RATE: [0, 7, 7, 8, 8.5],
     SHOT_SPEED: 640,
     SHOT_DMG: [0, 2, 1.4, 1.3, 1.15],
     SHIP_R: 12,             // drawn size
-    HIT_RX: 11, HIT_RY: 6.5, // the hitbox is (nearly) the whole ship
+    HIT_RX: 11, HIT_RY: 7.5, // the hitbox is (nearly) the whole ship
     INVULN: 2.2,
     BULLET_TIME: 0.3,
     TINY: 0.4, GIANT: 3.5, GIANT_DMG: 1.5, BIGHEAD: 1.9,
-    BOSS_HP: 2600, BOSS_PHASE2: 0.6, SHIELD_SECS: 14,
+    BOSS_HP: 1650, BOSS_PHASE2: 0.6, SHIELD_SECS: 14,
     PTS_STAGE: 250000, PTS_BOSS: 1000000, PTS_FULL_PICKUP: 50000,
-    BOMB_DMG: 30, BOMB_BOSS_DMG: 80
+    BOMB_DMG: 30, BOMB_BOSS_DMG: 80,
+    INTRO_SECS: 2.4,        // the intro card for a new alien (real seconds)
+    INTRO_SLOW: 0.04        // how fast the world runs meanwhile
   });
   const H = T.H;
 
   // Enemy kinds. pts are deliberately huge: it's a 90s arcade score.
+  // intro: which field-guide entry it belongs to (copies and kids are part of their parent's card).
   const ENEMY = (CD.ENEMY = {
-    spam: { hp: 3, r: 16, pts: 10000, shape: "bubble", col: "cyan" },
-    envelope: { hp: 2, r: 11, pts: 5000, shape: "envelope", col: "grape" },
-    heavy: { hp: 34, r: 26, pts: 50000, shape: "bubble", col: "magenta" },
-    handset: { hp: 10, r: 18, pts: 20000, shape: "handset", col: "cyan", rings: true },
-    flip: { hp: 6, r: 15, pts: 15000, shape: "flip", col: "grape", rings: true },
-    unknown: { hp: 6, r: 16, pts: 25000, shape: "handset", col: "white", rings: true, hidden: true },
-    typing: { hp: 2, r: 12, pts: 5000, shape: "typing", col: "cyan" },
-    seen: { hp: 9, r: 18, pts: 20000, shape: "bubble", col: "grape" },
-    everyone: { hp: 70, r: 30, pts: 100000, shape: "at", col: "magenta" }
+    grunt: { hp: 3, r: 14, pts: 10000, intro: "grunt" },
+    badback: { hp: 38, r: 25, pts: 50000, intro: "badback" },
+    burnout: { hp: 8, r: 15, pts: 20000, intro: "burnout", burst: [1.1, 2.6] },
+    replyall: { hp: 9, r: 16, pts: 25000, intro: "replyall", split: 3 },
+    copy: { hp: 2, r: 9, pts: 5000 },
+    circleback: { hp: 6, r: 16, pts: 15000, intro: "circleback" },
+    plusone: { hp: 6, r: 13, pts: 15000, intro: "plusone" },
+    helicopter: { hp: 30, r: 22, pts: 60000, intro: "helicopter" },
+    kid: { hp: 2, r: 9, pts: 5000 },
+    bestman: { hp: 70, r: 28, pts: 100000, intro: "bestman" }
   });
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -55,12 +61,16 @@
     this.bombsUsed = 0;
     this.runTime = 0;
     this.used = {};
+    this.stageUsed = {};
+    this.met = opts.met || {};   // field guide: types met before (shared with the page, which saves it)
+    this.metRun = {};            // types seen this run (an already-met type gets a name tag instead of a card)
+    this.intro = null; this.introQ = [];
     this.flags = { typed: false, mainCharacter: false, fullSignal: false, btWhole: true, unknown: false,
       dndClear: false, cleanStage0: false, bossTime: 0, wonGod: false, wonTiny: false };
     this.time = 0;          // real seconds since creation (for animation)
     this.scroll = 0;        // background scroll
     this.shake = 0;
-    this.player = { x: 90, y: H / 2, alive: true, inv: 0, power: 1, earned: 1, bombs: 1, lives: 1, fireT: 0, dead: 0 };
+    this.player = { x: 90, y: H / 2, alive: true, inv: 0, power: 1, earned: 1, bombs: 1, lives: 1, fireT: 0, dead: 0, bank: 0, lastY: H / 2 };
     this.markUsed();
   }
   CD.Run = Run;
@@ -74,7 +84,7 @@
     return false;
   };
   R.markUsed = function () {
-    for (const k in this.cheats) if (this.cheats[k]) this.used[k] = true;
+    for (const k in this.cheats) if (this.cheats[k]) { this.used[k] = true; this.stageUsed[k] = true; }
   };
   R.usedList = function () {
     return CD.TEXT.cheats.filter(function (c) { return this.used[c.id]; }, this);
@@ -93,6 +103,8 @@
     this.state = "play";
     this.stageScore = this.score;
     this.stageCheat = this.anyCheat();
+    this.stageUsed = {}; this.markUsed();
+    this.intro = null; this.introQ = [];
     const p = this.player;
     p.x = 90; p.y = H / 2; p.alive = true; p.inv = 1.2; p.bombs = 1; p.dead = 0;
     p.lives = this.cheats.lives ? 99 : 1;
@@ -101,6 +113,9 @@
     this.keepPower = false;
     this.emit("stageStart", { index: index });
   };
+
+  // After the stage clear card.
+  R.nextStage = function () { if (this.state === "clear") this.start(this.stage + 1); };
 
   R.continueStage = function () {
     this.continues++;
@@ -117,7 +132,8 @@
       type: type, d: d, x: o.x != null ? o.x : this.W + 40, y: o.y != null ? o.y : H / 2,
       hp: d.hp, r: d.r, t: 0, move: o.move || { k: "line", vx: -100 }, fire: o.fire || null,
       fireT: 0, rot: o.rot0 || 0, drop: !!o.drop, flash: 0, label: o.label ? pick(CD.TEXT.labels[o.label] || o.label) : "",
-      bullet: o.bullet || this.st.bullet || "coral", kind: o.kind || this.st.kind || "dot", ringing: 0, phase: Math.random() * 6
+      bullet: o.bullet || this.st.bullet || "coral", kind: o.kind || this.st.kind || "dot", ringing: 0, phase: Math.random() * 6,
+      parent: o.parent || null, partner: null, sad: false, seen: false, tag: 0, dead: false
     };
     e.y0 = e.y;
     this.enemies.push(e);
@@ -129,6 +145,26 @@
       fa: 0, fb: 0, fc: 0, flash: 0, dying: 0, gapY: H / 2 };
     this.bossStart = this.runTime;
     this.emit("bossPhase", { phase: 1 });
+  };
+
+  // ---- Meeting a new alien ----
+  // Called once per enemy when it first comes on screen.
+  R.notice = function (type, obj) {
+    if (this.demo || !type || this.metRun[type]) return;
+    this.metRun[type] = true;
+    if (this.met[type]) { obj.tag = 2.4; this.emit("meet", { type: type, intro: false }); return; }
+    this.met[type] = true;
+    if (this.intro) this.introQ.push({ type: type, obj: obj });
+    else this.startIntro(type, obj);
+  };
+  R.startIntro = function (type, obj) {
+    this.intro = { type: type, obj: obj, t: 0, dur: T.INTRO_SECS };
+    this.emit("meet", { type: type, intro: true });
+  };
+  // Skip straight to the shrink at the end of the card.
+  R.skipIntro = function () {
+    const i = this.intro;
+    if (i && i.t < i.dur - 0.35) i.t = i.dur - 0.35;
   };
 
   R.addBullet = function (x, y, a, speed, col, kind, r) {
@@ -162,6 +198,17 @@
   // ---- Update ----
   R.update = function (dt, input) {
     dt = Math.min(dt, 0.05);
+    if (this.intro) {
+      this.intro.t += dt;
+      if (this.intro.t >= this.intro.dur) {
+        this.intro = null;
+        while (this.introQ.length && !this.intro) {
+          const q = this.introQ.shift();
+          if (q.obj === this.boss || this.enemies.indexOf(q.obj) >= 0) this.startIntro(q.type, q.obj);
+        }
+      }
+      if (this.intro) { dt *= T.INTRO_SLOW; input = { target: null }; }
+    }
     this.time += dt;
     const slow = this.cheats.slow && !this.demo;
     const wdt = dt * (slow ? T.BULLET_TIME : 1);
@@ -199,7 +246,7 @@
     }
     if (this.state === "clear") {
       this.clearT += dt;
-      if (this.clearT > 3.4) this.start(this.stage + 1);
+      if (this.demo && this.clearT > 3.4) this.nextStage();
     }
     if (this.state === "bossdie") {
       this.clearT += dt;
@@ -241,6 +288,10 @@
     }
     p.x = Math.max(14, Math.min(this.W - 14, p.x));
     p.y = Math.max(12, Math.min(H - 12, p.y));
+    // Wing tilt follows vertical movement.
+    const vy = dt > 0 ? (p.y - p.lastY) / dt : 0;
+    p.bank += (Math.max(-1, Math.min(1, vy / 200)) - p.bank) * Math.min(1, dt * 10);
+    p.lastY = p.y;
     if (input.bomb) this.bomb();
     p.power = this.cheats.power ? 4 : p.earned; // bars you earned yourself come back when the cheat goes off
 
@@ -264,41 +315,73 @@
   R.updateEnemies = function (dt) {
     const W = this.W;
     for (let i = this.enemies.length - 1; i >= 0; i--) {
-      const e = this.enemies[i], m = e.move;
+      const e = this.enemies[i], m = e.move, d = e.d;
       e.t += dt;
       if (e.flash > 0) e.flash -= dt;
-      if (e.ringing > 0) e.ringing -= dt;
+      if (e.tag > 0) e.tag -= dt;
+      // Burnout: fires in a burst, then drifts along resting.
+      e.resting = false;
+      if (d.burst && e.fire && e.t >= (e.fire.delay || 0)) {
+        const c = (e.t - (e.fire.delay || 0)) % (d.burst[0] + d.burst[1]);
+        e.resting = c >= d.burst[0];
+      }
+      // A plus-one that lost its partner slows right down.
+      const md = dt * (e.sad ? 0.45 : 1) * (e.resting ? 0.55 : 1);
       if (m.k === "line") {
-        e.x += m.vx * dt;
-        e.y = e.y0 + (m.amp || 0) * Math.sin((m.freq || 0) * e.t + (m.ph || 0)) + (m.vy || 0) * e.t;
+        e.mt = (e.mt || 0) + md;
+        e.x += m.vx * md;
+        e.y = e.y0 + (m.amp || 0) * Math.sin((m.freq || 0) * e.mt + (m.ph || 0)) + (m.vy || 0) * e.mt;
       } else if (m.k === "stop") {
         const tx = W * m.toX;
         if (!e.leaving) {
-          e.x += (tx - e.x) * Math.min(1, dt * 2.2);
+          e.x += (tx - e.x) * Math.min(1, md * 2.2);
           if (m.bob) e.y = e.y0 + Math.sin(e.t * 1.3 + e.phase) * m.bob;
           if (e.t > (m.hold || 6)) e.leaving = true;
         } else {
           const ex = m.exit || { vx: -90, vy: 0 };
-          e.x += ex.vx * dt; e.y += ex.vy * dt;
+          e.x += ex.vx * md; e.y += ex.vy * md;
         }
       } else if (m.k === "dive") {
-        e.x += m.vx * dt;
+        e.x += m.vx * md;
         const dy = this.player.y - e.y;
-        e.y += Math.max(-m.track, Math.min(m.track, dy)) * dt;
+        e.y += Math.max(-m.track, Math.min(m.track, dy)) * md;
+      } else if (m.k === "uturn") {
+        // Circle back: in from the right, swing round near the left, and back out the right.
+        if (!e.turning) {
+          e.x += m.vx * md;
+          e.y = e.y0 + Math.sin(e.t * 2 + e.phase) * 12;
+          if (e.x < W * m.turnX) { e.turning = true; e.ta = 0; e.cx = e.x; e.cy = e.y + m.dir * m.rad; }
+        } else {
+          e.ta += md * Math.abs(m.vx) / m.rad;
+          if (e.ta < Math.PI) {
+            e.x = e.cx - Math.sin(e.ta) * m.rad;
+            e.y = e.cy - m.dir * Math.cos(e.ta) * m.rad;
+          } else { e.x += -m.vx * 1.15 * md; }
+        }
+      } else if (m.k === "orbit") {
+        // Kids circle their helicopter parent until it's gone, then scatter.
+        const par = e.parent;
+        if (par && !par.dead) {
+          m.a += md * m.spin;
+          e.x = par.x + Math.cos(m.a) * m.rad; e.y = par.y + Math.sin(m.a) * m.rad * 0.8;
+        } else {
+          if (!e.scatter) { e.scatter = true; e.svx = -150 + Math.cos(m.a) * 60; e.svy = Math.sin(m.a) * 90; }
+          e.x += e.svx * md; e.y += e.svy * md;
+        }
       }
-      // Fire while on screen.
+      if (!e.seen && e.x < W - 12 && e.x > 0 && e.y > 0 && e.y < H) { e.seen = true; this.notice(d.intro, e); }
+      // Fire while on screen (not while resting, not when sad).
       const f = e.fire;
-      if (f && e.t >= (f.delay || 0) && e.x < W - 8 && e.x > 30 && e.y > -10 && e.y < H + 10 && !e.leavingQuiet) {
-        if (e.d.rings && !e.rang) { e.rang = true; e.ringing = 0.8; this.emit("ring", {}); }
+      if (f && !e.resting && !e.sad && e.t >= (f.delay || 0) && e.x < W - 8 && e.x > 30 && e.y > -10 && e.y < H + 10) {
         e.fireT -= dt;
         if (e.fireT <= 0) {
-          e.fireT = f.every || 1.5;
+          e.fireT = d.burst ? (f.burstEvery || 0.14) : (f.every || 1.5);
           this.pattern(e.x, e.y, f, e);
-          if (e.type === "flip") e.open = 0.5;
+          e.open = 0.3;
         }
       }
       if (e.open > 0) e.open -= dt;
-      if (e.x < -70 || e.x > W + 260 || e.y < -120 || e.y > H + 120) this.enemies.splice(i, 1);
+      if (e.x < -70 || e.x > W + 260 || e.y < -120 || e.y > H + 120) { e.dead = true; this.enemies.splice(i, 1); }
     }
   };
 
@@ -309,14 +392,15 @@
     const tx = W - 130;
     b.x += (tx - b.x) * Math.min(1, dt * 0.9);
     b.y = H / 2 + Math.sin(b.t * 0.55) * 55;
-    b.dial = (b.dial || 0) + dt * (b.phase === 3 ? 1.6 : 0.8);
+    if (b.open > 0) b.open -= dt;
+    if (!b.seen && b.x < W - 30) { b.seen = true; this.notice("mortgage", b); }
     if (this.state !== "play" || b.t < 3) return;
     const src = { bullet: b.phase === 2 ? "sunny" : "magenta", kind: "dot", rot: b.rot, gapY: b.gapY };
     const dx = b.x - 40, dy = b.y;
     if (b.phase === 1) {
       b.fa -= dt; b.fb -= dt;
       if (b.fa <= 0) { b.fa = 0.13; this.pattern(dx, dy, { p: "spiral", n: 3, speed: 115, rot: 0.24 }, src); b.rot = src.rot; }
-      if (b.fb <= 0) { b.fb = 1.5; this.pattern(dx, dy, { p: "aimed", n: 5, spread: 0.2, speed: 175, col: "coral" }, src); this.emit("ring", {}); }
+      if (b.fb <= 0) { b.fb = 1.5; this.pattern(dx, dy, { p: "aimed", n: 5, spread: 0.2, speed: 175, col: "coral" }, src); b.open = 0.4; this.emit("ring", {}); }
       if (b.hp <= b.max * T.BOSS_PHASE2) { b.phase = 2; b.shieldT = T.SHIELD_SECS; b.fa = 1; b.fb = 2; this.emit("bossPhase", { phase: 2 }); }
     } else if (b.phase === 2) {
       b.shieldT -= dt;
@@ -333,7 +417,7 @@
         const dir = Math.sin(b.t * 0.5) > 0 ? 0.21 : -0.21;
         this.pattern(dx, dy, { p: "spiral", n: 4, speed: 130, rot: dir }, src); b.rot = src.rot;
       }
-      if (b.fb <= 0) { b.fb = 1.1; this.pattern(dx, dy, { p: "aimed", n: 7, spread: 0.13, speed: 190, col: "coral" }, src); }
+      if (b.fb <= 0) { b.fb = 1.1; this.pattern(dx, dy, { p: "aimed", n: 7, spread: 0.13, speed: 190, col: "coral" }, src); b.open = 0.4; }
       if (b.fc <= 0) { b.fc = 3; this.pattern(dx, dy, { p: "ring", n: 24, speed: 100, rot: 0.13, col: "sunny" }, src); this.emit("ring", {}); }
     }
   };
@@ -367,7 +451,7 @@
           p.earned++;
           if (!this.cheats.power) p.power = p.earned;
           if (p.earned === 4 && !this.cheats.power) this.flags.fullSignal = true;
-          this.pop(k.x, k.y - 14, "+1 BAR", COL.ship);
+          this.pop(k.x, k.y - 14, CD.TEXT.pickupPop, COL.ship);
         } else { this.score += T.PTS_FULL_PICKUP; this.pop(k.x, k.y - 14, String(T.PTS_FULL_PICKUP), COL.ship); }
         this.emit("pickup", {});
         continue;
@@ -400,9 +484,9 @@
       let hit = false;
       for (let j = 0; j < this.enemies.length; j++) {
         const e = this.enemies[j];
-        if (e.d.hidden && e.t < (e.fire ? e.fire.delay - 0.4 : 0)) continue;
         const rr = this.hitRadius(e) + s.r;
         if ((e.x - s.x) * (e.x - s.x) + (e.y - s.y) * (e.y - s.y) < rr * rr) {
+          if (this.shielded(e)) this.fx.push({ k: "poof", x: s.x, y: s.y, t: 0, life: 0.25, col: COL.sunny });
           this.damage(e, s.dmg, j); hit = true; break;
         }
       }
@@ -426,20 +510,33 @@
     }
     for (let j = 0; j < this.enemies.length; j++) {
       const e = this.enemies[j];
-      if (e.d.hidden && e.t < (e.fire ? e.fire.delay - 0.4 : 0)) continue;
       const ax = rx + e.r * 0.8, ay = ry + e.r * 0.8, dx = (e.x - p.x) / ax, dy = (e.y - p.y) / ay;
       if (dx * dx + dy * dy < 1) { this.hitPlayer(); return; }
     }
     if (b && Math.abs(p.x - b.x) < 105 * 0.95 && Math.abs(p.y - b.y) < 80 * 0.9) this.hitPlayer();
   };
 
+  R.shielded = function (e) { return !!(e.parent && !e.parent.dead); };
+
   R.damage = function (e, dmg, index) {
+    if (this.shielded(e)) return;
     e.hp -= dmg; e.flash = 0.06;
     if (e.hp > 0) return;
     this.enemies.splice(index, 1);
+    e.dead = true;
+    // Reply-all: everyone gets a copy.
+    if (e.d.split) {
+      for (let k = 0; k < e.d.split; k++) {
+        const a = Math.PI + (k - (e.d.split - 1) / 2) * 0.7;
+        const c = this.spawn("copy", { x: e.x, y: e.y, move: { k: "line", vx: Math.cos(a) * 130, vy: Math.sin(a) * 90 },
+          fire: { p: "aimed", speed: 150, every: 1.8, delay: 0.6 + k * 0.2 } });
+        c.seen = true;
+      }
+    }
+    if (e.partner && !e.partner.dead) e.partner.sad = true;
     this.score += e.d.pts;
     this.pop(e.x, e.y - e.r - 6, String(e.d.pts), COL.white);
-    this.explode(e.x, e.y, COL[e.d.col], e.r > 20 ? 18 : 10);
+    this.explode(e.x, e.y, COL[(CD.LOOK[e.type] || ["white"])[0]], e.r > 20 ? 18 : 10);
     if (e.drop) this.pickups.push({ x: e.x, y: e.y, t: 0 });
     this.emit("boom", { big: e.r > 20 });
   };
@@ -506,7 +603,7 @@
   // Turn a cheat on or off (from the menu or a typed code).
   R.setCheat = function (id, on) {
     this.cheats[id] = on;
-    if (on) this.used[id] = true;
+    if (on) { this.used[id] = true; this.stageUsed[id] = true; }
     const p = this.player;
     if (id === "lives") p.lives = on ? 99 : Math.min(p.lives, 1) || 1;
     if (id === "power") p.power = on ? 4 : p.earned;
@@ -538,6 +635,9 @@
   // ---- Rendering ----
   const STARS = [];
   for (let i = 0; i < 90; i++) STARS.push({ x: Math.random(), y: Math.random() * H, z: 0.2 + Math.random() * 0.8 });
+  // Fixed random skyline / scenery so it doesn't jump between frames.
+  const SKY = [];
+  for (let i = 0; i < 24; i++) SKY.push({ w: 26 + Math.random() * 40, h: 40 + Math.random() * 110, win: Math.random() });
 
   // scale = canvas pixels per world unit.
   CD.render = function (ctx, run, scale) {
@@ -557,55 +657,159 @@
     drawPlayer(ctx, run);
     drawBullets(ctx, run);
     drawFx(ctx, run);
-    if (run.boss && run.state === "play") {
-      const b = run.boss, w = W * 0.5, x0 = W * 0.25;
-      ctx.beginPath(); ctx.moveTo(x0, 10); ctx.lineTo(x0 + w * Math.max(0, b.hp / b.max), 10);
-      CD.glow(ctx, b.phase === 2 ? COL.sunny : COL.magenta, 3);
-    }
+    if (!run.demo) drawProgress(ctx, run, W);
+    if (run.intro) drawIntro(ctx, run, W);
     ctx.globalAlpha = 1;
   };
 
-  function drawBackdrop(ctx, run, W) {
-    // Stars
+  // ---- Backdrops: one dim scrolling world per stage, kept quiet so bullets stay easy to see ----
+  function wrapX(x, span) { return ((x % span) + span) % span; }
+  function drawStars(ctx, run, W, a) {
     ctx.fillStyle = COL.white;
     for (let i = 0; i < STARS.length; i++) {
       const s = STARS[i];
-      const x = ((s.x * (W + 40) - run.scroll * s.z * 1.6) % (W + 40) + (W + 40)) % (W + 40) - 20;
-      ctx.globalAlpha = 0.25 + s.z * 0.5;
+      const x = wrapX(s.x * (W + 40) - run.scroll * s.z * 1.6, W + 40) - 20;
+      ctx.globalAlpha = (0.2 + s.z * 0.45) * a;
       ctx.fillRect(x, s.y, 1.2 * s.z + 0.4, 1.2 * s.z + 0.4);
     }
-    // Perspective floor grid
-    const hz = 268, vx = W / 2;
-    ctx.globalAlpha = 0.32;
-    ctx.strokeStyle = COL.grid; ctx.lineWidth = 1;
-    ctx.beginPath();
-    const off = (run.scroll * 0.9) % 40;
-    for (let k = -14; k <= 14; k++) {
-      const bx = vx + (k * 40 - off) * 3.2;
-      ctx.moveTo(vx + (k * 40 - off) * 0.4, hz); ctx.lineTo(bx, H);
-    }
-    for (let k = 0; k < 7; k++) {
-      const f = ((k + (run.scroll * 0.02) % 1) / 7), y = hz + (H - hz) * f * f;
-      ctx.moveTo(0, y); ctx.lineTo(W, y);
-    }
-    ctx.stroke();
-    ctx.globalAlpha = 0.55;
-    ctx.beginPath(); ctx.moveTo(0, hz); ctx.lineTo(W, hz); ctx.stroke();
     ctx.globalAlpha = 1;
   }
+  function dim(ctx, col, a, w) { ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w || 1; ctx.stroke(); ctx.globalAlpha = 1; }
+
+  const BACKDROP = {
+    // The commute: a night city, streetlights and a motorway.
+    commute: function (ctx, run, W) {
+      drawStars(ctx, run, W, 0.6);
+      // Far skyline (slow), with a few lit windows.
+      const span = 1400, off = run.scroll * 0.25;
+      ctx.beginPath();
+      let x = -wrapX(off, span);
+      for (let rep = 0; rep < 3 && x < W; rep++) {
+        let bx = x;
+        for (let i = 0; i < SKY.length; i++) {
+          const b = SKY[i], top = 300 - b.h;
+          if (bx + b.w > -10 && bx < W + 10) { ctx.moveTo(bx, 300); ctx.lineTo(bx, top); ctx.lineTo(bx + b.w, top); ctx.lineTo(bx + b.w, 300); }
+          bx += b.w + 18;
+          if (bx - x > span) break;
+        }
+        x += span;
+      }
+      dim(ctx, COL.grape, 0.35);
+      ctx.fillStyle = COL.sunny; ctx.globalAlpha = 0.25;
+      x = -wrapX(off, span);
+      for (let rep = 0; rep < 3 && x < W; rep++) {
+        let bx = x;
+        for (let i = 0; i < SKY.length; i++) {
+          const b = SKY[i];
+          if (bx + b.w > 0 && bx < W) for (let wy = 300 - b.h + 10; wy < 290; wy += 14) for (let wx = 6; wx < b.w - 6; wx += 10) if (((wx * 7 + wy * 3 + i * 11) % 10) / 10 < b.win * 0.5) ctx.fillRect(bx + wx, wy, 3, 4);
+          bx += b.w + 18;
+          if (bx - x > span) break;
+        }
+        x += span;
+      }
+      ctx.globalAlpha = 1;
+      // Motorway: edges, moving lane dashes, streetlights.
+      ctx.beginPath(); ctx.moveTo(0, 312); ctx.lineTo(W, 312); ctx.moveTo(0, 356); ctx.lineTo(W, 356);
+      dim(ctx, COL.cyan, 0.35);
+      ctx.beginPath();
+      const dOff = wrapX(run.scroll * 3, 60);
+      for (let dx = -dOff; dx < W; dx += 60) { ctx.moveTo(dx, 334); ctx.lineTo(dx + 26, 334); }
+      dim(ctx, COL.white, 0.3);
+      ctx.beginPath();
+      const lOff = wrapX(run.scroll * 2.2, 220);
+      for (let lx = -lOff; lx < W + 220; lx += 220) {
+        ctx.moveTo(lx, 312); ctx.lineTo(lx, 240); ctx.lineTo(lx - 24, 232);
+      }
+      dim(ctx, COL.grape, 0.4);
+      ctx.beginPath();
+      for (let lx = -lOff; lx < W + 220; lx += 220) CD.circlePath(ctx, lx - 26, 234, 2.5);
+      dim(ctx, COL.sunny, 0.55);
+    },
+    // The office: a space-station open plan. Big windows, strip lights, desks with monitors.
+    office: function (ctx, run, W) {
+      drawStars(ctx, run, W, 0.5);
+      const off = wrapX(run.scroll * 0.35, 160);
+      ctx.beginPath();
+      ctx.moveTo(0, 40); ctx.lineTo(W, 40); ctx.moveTo(0, 268); ctx.lineTo(W, 268);
+      for (let wx = -off; wx < W + 160; wx += 160) { ctx.moveTo(wx, 40); ctx.lineTo(wx, 268); }
+      dim(ctx, COL.grape, 0.3, 1.5);
+      ctx.beginPath();
+      const sOff = wrapX(run.scroll * 1.6, 130);
+      for (let lx = -sOff; lx < W + 130; lx += 130) { ctx.moveTo(lx, 14); ctx.lineTo(lx + 60, 14); }
+      dim(ctx, COL.white, 0.35, 2);
+      ctx.beginPath();
+      const dOff = wrapX(run.scroll * 1.8, 150);
+      for (let dx = -dOff; dx < W + 150; dx += 150) {
+        ctx.moveTo(dx, 360); ctx.lineTo(dx, 318); ctx.lineTo(dx + 120, 318); ctx.lineTo(dx + 120, 360); // partition
+        ctx.moveTo(dx + 30, 318); ctx.lineTo(dx + 30, 300); ctx.lineTo(dx + 62, 300); ctx.lineTo(dx + 62, 318); // monitor
+        ctx.moveTo(dx + 92, 318); ctx.lineTo(dx + 92, 306); // plant stem
+      }
+      dim(ctx, COL.cyan, 0.32);
+      ctx.beginPath();
+      for (let dx = -dOff; dx < W + 150; dx += 150) { CD.circlePath(ctx, dx + 88, 302, 4); CD.circlePath(ctx, dx + 96, 300, 4); }
+      dim(ctx, COL.ship, 0.35);
+    },
+    // Wedding season: marquees on the horizon, fairy lights, a dance floor.
+    wedding: function (ctx, run, W) {
+      drawStars(ctx, run, W, 0.6);
+      const off = wrapX(run.scroll * 0.3, 300);
+      ctx.beginPath();
+      for (let tx = -off; tx < W + 300; tx += 300) {
+        ctx.moveTo(tx, 268); ctx.lineTo(tx + 20, 236); ctx.lineTo(tx + 60, 222); ctx.lineTo(tx + 100, 236); ctx.lineTo(tx + 120, 268);
+        ctx.moveTo(tx + 60, 222); ctx.lineTo(tx + 60, 212);
+      }
+      dim(ctx, COL.white, 0.25);
+      // Dance floor (perspective grid).
+      const hz = 268, vx = W / 2;
+      ctx.beginPath();
+      const gOff = (run.scroll * 0.9) % 40;
+      for (let k = -14; k <= 14; k++) { ctx.moveTo(vx + (k * 40 - gOff) * 0.4, hz); ctx.lineTo(vx + (k * 40 - gOff) * 3.2, H); }
+      for (let k = 0; k < 7; k++) { const f = (k + (run.scroll * 0.02) % 1) / 7, y = hz + (H - hz) * f * f; ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      dim(ctx, COL.magenta, 0.22);
+      // Fairy lights sagging between posts.
+      const lOff = wrapX(run.scroll * 1.2, 180);
+      ctx.beginPath();
+      for (let lx = -lOff - 180; lx < W + 180; lx += 180) { ctx.moveTo(lx, 6); ctx.quadraticCurveTo(lx + 90, 60, lx + 180, 6); }
+      dim(ctx, COL.grape, 0.35);
+      const bulbs = [[], []];
+      for (let lx = -lOff - 180; lx < W + 180; lx += 180) {
+        for (let k = 1; k < 9; k++) {
+          const t = k / 9, bx = lx + 180 * t, by = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * 60 + t * t * 6;
+          bulbs[k % 2].push([bx, by + 3]);
+        }
+      }
+      const tw = Math.floor(run.time * 2) % 2;
+      [COL.sunny, COL.magenta].forEach(function (c, j) {
+        ctx.beginPath(); bulbs[j].forEach(function (b) { CD.circlePath(ctx, b[0], b[1], 2); });
+        dim(ctx, c, j === tw ? 0.75 : 0.35, 1.5);
+      });
+    },
+    // The Mortgage: high orbit over the suburbs.
+    boss: function (ctx, run, W) {
+      drawStars(ctx, run, W, 1);
+      const R = 900, cx = W / 2, cy = H + R - 70;
+      ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI * 1.15, Math.PI * 1.85);
+      dim(ctx, COL.cyan, 0.4, 1.5);
+      ctx.beginPath();
+      const rot = run.scroll * 0.0004;
+      for (let i = 0; i < 60; i++) {
+        const a = Math.PI * 1.15 + ((i / 60 + rot) % 1) * Math.PI * 0.7, hx = cx + Math.cos(a) * R, hy = cy + Math.sin(a) * R;
+        if (hy > H + 10) continue;
+        ctx.save(); ctx.translate(hx, hy); ctx.rotate(a + Math.PI / 2);
+        ctx.moveTo(-5, 0); ctx.lineTo(-5, -7); ctx.lineTo(0, -12); ctx.lineTo(5, -7); ctx.lineTo(5, 0);
+        ctx.restore();
+      }
+      dim(ctx, COL.grape, 0.45);
+    }
+  };
+  function drawBackdrop(ctx, run, W) { (BACKDROP[run.st.id] || BACKDROP.boss)(ctx, run, W); }
 
   function drawPlayer(ctx, run) {
     const p = run.player;
     if (run.demo || !p.alive) return;
     if (p.inv > 0 && Math.floor(run.time * 14) % 2 === 0) return;
     const sc = run.cheats.tiny ? T.TINY : 1, r = T.SHIP_R * sc;
-    ctx.beginPath();
-    CD.shapePath(ctx, "ship", p.x, p.y, r, r);
-    CD.glow(ctx, COL.ship, 1.6);
-    // Engine flicker
-    ctx.beginPath();
-    ctx.moveTo(p.x - r * 0.75, p.y); ctx.lineTo(p.x - r * (1.2 + Math.random() * 0.5), p.y);
-    CD.glow(ctx, COL.sunny, 1.4);
+    CD.drawShip(ctx, p.x, p.y, r, { bank: p.bank, lw: 1.6 * Math.max(0.6, sc) });
     if (run.cheats.god) {
       ctx.beginPath();
       CD.circlePath(ctx, p.x, p.y, r * 1.7 + Math.sin(run.time * 6) * 2);
@@ -623,10 +827,10 @@
     for (let i = 0; i < s.length; i++) {
       const o = s[i];
       if (o.r > 4) { CD.circlePath(ctx, o.x, o.y, o.r); continue; }
-      const len = 9 / T.SHOT_SPEED;
+      const len = 11 / T.SHOT_SPEED;
       ctx.moveTo(o.x - o.vx * len, o.y - o.vy * len); ctx.lineTo(o.x, o.y);
     }
-    CD.glow(ctx, COL.shot, 2);
+    CD.glow(ctx, COL.shot, 2.2);
   }
 
   function drawBullets(ctx, run) {
@@ -637,102 +841,57 @@
     for (const c in groups) {
       const g = groups[c];
       ctx.beginPath();
-      for (let i = 0; i < g.length; i++) {
-        const o = g[i];
-        CD.circlePath(ctx, o.x, o.y, o.r);
-        if (o.kind === "face") {
-          ctx.moveTo(o.x - o.r * 0.45, o.y + o.r * 0.2); ctx.lineTo(o.x + o.r * 0.45, o.y + o.r * 0.2);
-          ctx.moveTo(o.x - o.r * 0.35, o.y - o.r * 0.3); ctx.lineTo(o.x - o.r * 0.35, o.y - o.r * 0.1);
-          ctx.moveTo(o.x + o.r * 0.35, o.y - o.r * 0.3); ctx.lineTo(o.x + o.r * 0.35, o.y - o.r * 0.1);
-        }
-      }
+      for (let i = 0; i < g.length; i++) CD.circlePath(ctx, g[i].x, g[i].y, g[i].r);
       CD.glow(ctx, COL[c], 1.5);
       ctx.fillStyle = "#FFFFFF"; ctx.globalAlpha = 0.85;
-      for (let i = 0; i < g.length; i++) { if (g[i].kind !== "face") ctx.fillRect(g[i].x - 0.8, g[i].y - 0.8, 1.6, 1.6); }
+      for (let i = 0; i < g.length; i++) ctx.fillRect(g[i].x - 0.8, g[i].y - 0.8, 1.6, 1.6);
       ctx.globalAlpha = 1;
     }
   }
 
   function drawEnemies(ctx, run) {
-    const big = run.cheats.bighead && !run.demo;
+    const big = run.cheats.bighead && !run.demo, hide = run.intro && run.intro.obj;
     for (let i = 0; i < run.enemies.length; i++) {
-      const e = run.enemies[i], d = e.d, col = e.flash > 0 ? COL.white : COL[d.col];
-      const hiddenNow = d.hidden && e.t < (e.fire ? e.fire.delay - 0.4 : 0);
-      ctx.beginPath();
-      if (hiddenNow) {
-        ctx.setLineDash([3, 5]);
-        CD.shapePath(ctx, "handset", e.x, e.y, e.r, e.r);
-        ctx.globalAlpha = 0.35; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
-        ctx.setLineDash([]); ctx.globalAlpha = 1;
-        ctx.beginPath(); CD.textPath(ctx, "?", e.x, e.y - e.r - 8, 9, "center");
-        ctx.globalAlpha = 0.5; ctx.stroke(); ctx.globalAlpha = 1;
-        continue;
-      }
-      const shake = e.ringing > 0 ? Math.sin(run.time * 70) * 2 : 0;
-      const x = e.x + shake;
-      if (d.shape === "at") {
-        CD.circlePath(ctx, x, e.y, e.r);
-        CD.textPath(ctx, "@", x, e.y, e.r * 1.1, "center");
-      } else if (d.shape === "flip") {
-        CD.shapePath(ctx, e.open > 0 ? "flipOpen" : "flip", x, e.y, e.r, e.r);
-      } else {
-        CD.shapePath(ctx, d.shape, x, e.y, e.r, e.r);
-      }
-      if (d.shape === "typing") {
-        const k = Math.floor(run.time * 4 + e.phase) % 4;
-        for (let j = 0; j < 3; j++) if (j < k) CD.circlePath(ctx, x - e.r * 0.5 + j * e.r * 0.5, e.y - e.r * 0.05, 1.6);
-      }
-      CD.glow(ctx, col, 1.5);
-      if (e.ringing > 0 || (d.rings && e.fire && e.t >= e.fire.delay && Math.floor(run.time * 3) % 2 === 0)) {
-        ctx.beginPath();
-        ctx.arc(x, e.y, e.r * 1.35, -0.6, 0.6); ctx.moveTo(x + Math.cos(2.54) * e.r * 1.35, e.y + Math.sin(2.54) * e.r * 1.35);
-        ctx.arc(x, e.y, e.r * 1.35, 2.54, 3.74);
-        CD.glow(ctx, COL.sunny, 1);
-      }
-      if (e.label) {
-        const size = d.shape === "bubble" ? Math.min(e.r * 0.55, (e.r * 1.8) / Math.max(1, e.label.length * 0.92)) : 7;
-        ctx.beginPath();
-        if (d.shape === "bubble") CD.textPath(ctx, e.label, x, e.y - e.r * 0.08, Math.max(4.5, size), "center");
-        else CD.textPath(ctx, e.label, x, e.y + e.r + 9, 7, "center");
-        CD.glow(ctx, COL.white, 0.9);
+      const e = run.enemies[i];
+      if (e === hide) continue;
+      CD.drawSprite(ctx, e.type, e.x, e.y, e.r, { t: run.time + e.phase, col: e.flash > 0 ? COL.white : null,
+        resting: e.resting, sad: e.sad, shield: run.shielded(e) });
+      if (e.tag > 0) {
+        const n = CD.TEXT.enemies[e.d.intro];
+        if (n) {
+          ctx.globalAlpha = Math.min(1, e.tag);
+          ctx.beginPath(); CD.textPath(ctx, n.name, e.x, e.y - e.r - 12, 6.5, "center");
+          ctx.strokeStyle = COL.white; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+        }
       }
       if (big) {
         ctx.beginPath();
-        CD.headPath(ctx, x - e.r * 0.2, e.y - e.r * 1.25, e.r * T.BIGHEAD * 0.75);
+        CD.headPath(ctx, e.x - e.r * 0.2, e.y - e.r * 1.25, e.r * T.BIGHEAD * 0.75);
         CD.glow(ctx, COL.sunny, 1.4);
       }
     }
   }
 
   function drawBoss(ctx, run) {
-    const b = run.boss, x = b.x, y = b.y, col = b.flash > 0 ? COL.white : COL.magenta;
+    const b = run.boss, x = b.x, y = b.y;
+    if (run.intro && run.intro.obj === b) return;
+    const col = b.flash > 0 ? COL.white : (b.phase === 3 ? COL.coral : null);
+    CD.drawSprite(ctx, "mortgage", x, y, 105, { t: b.t, col: col, open: b.open > 0, lw: 2 });
     ctx.beginPath();
-    CD.shapePath(ctx, "hull", x, y, 105, 80);
-    CD.glow(ctx, col, 2);
-    // The rotary dial
-    const dx = x - 20;
-    ctx.beginPath();
-    CD.circlePath(ctx, dx, y, 50); CD.circlePath(ctx, dx, y, 17);
-    for (let i = 0; i < 10; i++) {
-      const a = b.dial + (i / 10) * Math.PI * 1.7;
-      CD.circlePath(ctx, dx + Math.cos(a) * 34, y + Math.sin(a) * 34, 7);
-    }
-    CD.glow(ctx, b.phase === 3 ? COL.coral : COL.cyan, 1.6);
-    ctx.beginPath();
-    CD.textPath(ctx, CD.TEXT.labels.boss, x, y - 66, 7.5, "center");
+    CD.textPath(ctx, CD.TEXT.labels.boss, x - 15, y + 50, 7, "center");
     CD.glow(ctx, COL.white, 1);
     if (b.phase === 2 && run.state === "play") {
       ctx.beginPath(); ctx.setLineDash([8, 6]);
-      ctx.ellipse(x - 10, y, 150, 115, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y - 10, 160, 125, 0, 0, Math.PI * 2);
       CD.glow(ctx, COL.sunny, 1.6); ctx.setLineDash([]);
-      const lines = CD.TEXT.labels.shield, show = Math.floor(b.t * 0.8) % 2 === 0 ? [lines[0]] : [lines[1], lines[2]];
+      const lines = CD.TEXT.labels.shield, l = lines[Math.floor(b.t * 0.8) % lines.length];
       ctx.beginPath();
-      show.forEach(function (l, i) { CD.textPath(ctx, l, x - 10, y + 96 + i * 12 - (show.length - 1) * 6, 8, "center"); });
+      CD.textPath(ctx, l, x, y + 104, 8, "center");
       CD.glow(ctx, COL.sunny, 1.1);
     }
     if (run.cheats.bighead && !run.demo) {
       ctx.beginPath();
-      CD.headPath(ctx, x - 10, y - 120, 70);
+      CD.headPath(ctx, x - 10, y - 140, 60);
       CD.glow(ctx, COL.sunny, 2);
     }
   }
@@ -741,9 +900,9 @@
     for (let i = 0; i < run.pickups.length; i++) {
       const k = run.pickups[i];
       ctx.beginPath();
-      CD.circlePath(ctx, k.x, k.y, 11 + Math.sin(k.t * 6) * 1.5);
-      CD.shapePath(ctx, "signal", k.x, k.y, 7, 7);
-      CD.glow(ctx, COL.ship, 1.4);
+      CD.circlePath(ctx, k.x, k.y, 12 + Math.sin(k.t * 6) * 1.5);
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = COL.ship; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+      CD.drawCoffee(ctx, k.x - 1, k.y + 1, 8, k.t);
     }
   }
 
@@ -766,5 +925,47 @@
       ctx.strokeStyle = p.col; ctx.lineWidth = 1.2; ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  }
+
+  // The progress bar along the bottom: how far through the stage, or the boss's remaining balance.
+  function drawProgress(ctx, run, W) {
+    const x0 = W * 0.2, x1 = W * 0.68, y = H - 8;
+    let f, col;
+    if (run.st.boss) {
+      if (!run.boss) return;
+      f = Math.max(0, run.boss.hp / run.boss.max); col = run.boss.phase === 2 ? COL.sunny : COL.magenta;
+      ctx.beginPath(); CD.textPath(ctx, CD.TEXT.labels.balance, x0, y - 9, 5, "left");
+      ctx.globalAlpha = 0.8; ctx.strokeStyle = COL.white; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+    } else {
+      f = Math.min(1, run.stageT / T.STAGE_LEN); col = COL.ship;
+    }
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y);
+    ctx.globalAlpha = 0.3; ctx.strokeStyle = COL.white; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+    if (f > 0) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (x1 - x0) * f, y); CD.glow(ctx, col, 2.4); }
+    if (!run.st.boss) {
+      CD.drawShip(ctx, x0 + (x1 - x0) * f, y - 1, 5, { lw: 1 });
+      // A little flag at the finish.
+      ctx.beginPath(); ctx.moveTo(x1 + 6, y + 3); ctx.lineTo(x1 + 6, y - 9); ctx.lineTo(x1 + 14, y - 6); ctx.lineTo(x1 + 6, y - 3);
+      CD.glow(ctx, COL.sunny, 1);
+    }
+  }
+
+  // A new alien's intro: everything slows down, the alien zooms up big, then shrinks back into place.
+  function drawIntro(ctx, run, W) {
+    const i = run.intro, o = i.obj, boss = i.type === "mortgage";
+    const zin = Math.min(1, i.t / 0.25), zout = Math.max(0, (i.t - (i.dur - 0.35)) / 0.35);
+    const ease = function (v) { return v * v * (3 - 2 * v); };
+    ctx.globalAlpha = 0.55 * (1 - ease(zout)) * ease(zin);
+    ctx.fillStyle = COL.bg; ctx.fillRect(-20, -20, W + 40, H + 40);
+    ctx.globalAlpha = 1;
+    const baseR = boss ? 105 : o.r, bigR = boss ? 120 : Math.min(70, o.r * 4.2);
+    const bx = W * 0.66, by = H * 0.5;
+    const k = ease(zout), z = ease(zin);
+    const tx = o.x, ty = o.y;
+    const x = bx + (tx - bx) * k, y = by + (ty - by) * k;
+    const r = (baseR + (bigR - baseR) * z) + (baseR - (baseR + (bigR - baseR) * z)) * k;
+    const type = boss ? "mortgage" : o.type;
+    CD.drawSprite(ctx, type, x, y, r, { t: run.time + (o.phase || 0), lw: 1.5 + (r / baseR - 1) * 0.6, resting: false });
+    if (o.partner && !boss && !k) CD.drawSprite(ctx, o.partner.type, x + r * 1.6, y + r * 0.5, r * 0.8, { t: run.time + 1, lw: 2 });
   }
 })();

@@ -1,5 +1,5 @@
 /* Cheat Day – screens, input (keys, mouse, touch, typed cheat codes), the frame loop, trophies and sharing.
-   States (body class st-*): title, play, pause, cheats, continue, results, trophies.
+   States (body class st-*): title, play, pause, cheats, clear, continue, results, trophies, field.
    Console helpers for testing: CD.debug.stage(n), .boss(), .win(), .die(). */
 (function () {
   "use strict";
@@ -15,6 +15,7 @@
   };
   let trophies = store.get("trophies", []);
   let best = store.get("best", 0);
+  const met = store.get("met", {});   // field guide: aliens met (the run marks them, we save)
 
   // ---- Touch / orientation ----
   const coarse = window.matchMedia("(pointer: coarse)");
@@ -57,14 +58,16 @@
   }
 
   // ---- Screens ----
-  const SCREENS = { title: "s-title", pause: "s-pause", cheats: "s-cheats", continue: "s-continue", results: "s-results", trophies: "s-trophies" };
+  const SCREENS = { title: "s-title", pause: "s-pause", cheats: "s-cheats", clear: "s-clear", continue: "s-continue", results: "s-results",
+    trophies: "s-trophies", field: "s-field" };
   function show(s) {
     state = s;
     document.body.className = document.body.className.replace(/\bst-\w+/g, "").trim() + " st-" + s;
     Object.keys(SCREENS).forEach(function (k) { $(SCREENS[k]).hidden = k !== s; });
     $("hud").hidden = !(s === "play" || s === "pause" || s === "continue");
     syncButtons();
-    const focus = { title: "start-btn", pause: "resume-btn", cheats: "cheats-close", continue: "continue-btn", results: "share-btn", trophies: "trophies-back" }[s];
+    const focus = { title: "start-btn", pause: "resume-btn", cheats: "cheats-close", continue: "continue-btn", results: "share-btn",
+      trophies: "trophies-back", field: "field-back" }[s];
     if (focus && !touch) setTimeout(function () { const el = $(focus); if (el && !el.closest("[hidden]")) el.focus({ preventScroll: true }); }, 30);
   }
   function syncButtons() {
@@ -78,6 +81,8 @@
     $("t-dek").textContent = TX.dek;
     $("t-how").textContent = touch ? TX.how + " " + TX.touchHow : TX.how;
     $("t-keys").textContent = TX.keys;
+    $("field-btn").textContent = TX.fieldBtn;
+    $("bomb-btn").innerHTML = TX.bombLabel;
     $("best-line").textContent = best ? TX.results.best + ": " + best.toLocaleString() + "*" : "";
     CD.sound.music(null);
     clearAnnounce();
@@ -86,7 +91,7 @@
 
   function startRun() {
     CD.sound.unlock();
-    run = new CD.Run({ cheats: cheats, onEvent: onEvent });
+    run = new CD.Run({ cheats: cheats, met: met, onEvent: onEvent });
     run.W = worldW;
     runTrophies = [];
     show("play");
@@ -102,7 +107,7 @@
 
   function openCheats() {
     if (state === "cheats") return closeCheats();
-    if (state === "results" || state === "trophies") return;
+    if (state === "results" || state === "trophies" || state === "field") return;
     cheatsReturn = state === "play" ? "play" : state;
     if (state === "continue") stopCountdown();
     renderCheats();
@@ -142,7 +147,7 @@
   function toggleCheat(id, typed) {
     const c = TX.cheats.find(function (x) { return x.id === id; });
     const on = !cheats[id];
-    if (run && (state === "play" || state === "pause" || state === "continue" || (state === "cheats" && cheatsReturn !== "title"))) run.setCheat(id, on);
+    if (run && (state === "play" || state === "pause" || state === "continue" || state === "clear" || (state === "cheats" && cheatsReturn !== "title"))) run.setCheat(id, on);
     else cheats[id] = on;
     if (on) CD.sound.cheat(); else CD.sound.cheatOff();
     if (id === "slow") CD.sound.slow(on);
@@ -206,7 +211,11 @@
       S.music(CD.STAGES[d.index].music);
     } else if (name === "stageClear") {
       S.clear();
-      announce(pick(TX.announce.clear), "+" + T.PTS_STAGE.toLocaleString(), 2600);
+      checkTrophies();
+      setTimeout(function () { if (run && run.state === "clear" && state === "play") showClear(); }, 1100);
+    } else if (name === "meet") {
+      store.set("met", met);
+      if (d.intro) showIntro(d.type);
       checkTrophies();
     } else if (name === "bossPhase") {
       if (d.phase === 1) setTimeout(function () { if (run && run.stage === 3) announce(TX.announce.boss[0], "", 2400); }, 2300);
@@ -224,6 +233,77 @@
       checkTrophies();
       setTimeout(function () { if (run && run.state === "won") showResults(true); }, 3000);
     }
+  }
+
+  // ---- A new alien's intro card ----
+  function showIntro(type) {
+    const e = TX.enemies[type];
+    $("i-kicker").textContent = TX.introKicker;
+    $("i-name").textContent = e.name;
+    $("i-line").textContent = e.line;
+    $("i-stat").textContent = e.stat;
+    $("i-skip").textContent = touch ? TX.introSkip : TX.introSkip.replace("Tap", "Click or press Enter");
+    $("intro").hidden = false;
+  }
+
+  // ---- Stage clear card ----
+  let nextTimer = null;
+  function showClear() {
+    const r = run, C = TX.clear, n = r.stage + 1;
+    clearAnnounce();
+    const used = TX.cheats.filter(function (c) { return r.stageUsed[c.id]; });
+    $("sc-kicker").textContent = C.kicker(n);
+    $("sc-line").textContent = pick(TX.announce.clear);
+    $("sc-score").textContent = C.bonus + ": +" + (r.score - r.stageScore).toLocaleString() + "*";
+    $("sc-cheats").textContent = used.length ? C.cheats + " " + used.map(function (c) { return c.emoji; }).join(" ") : C.clean;
+    const nb = $("next-btn");
+    nb.textContent = C.next(TX.stages[n].name);
+    $("sc-cheats-btn").textContent = C.openCheats;
+    // A short wait, so someone mashing the bomb key doesn't skip the card.
+    nb.disabled = true;
+    clearTimeout(nextTimer);
+    nextTimer = setTimeout(function () { nb.disabled = false; if (!touch && state === "clear") nb.focus({ preventScroll: true }); }, 900);
+    show("clear");
+  }
+  function nextStage() {
+    if (!run || run.state !== "clear" || $("next-btn").disabled) return;
+    CD.sound.click();
+    show("play");
+    run.nextStage();
+  }
+
+  // ---- Field guide ----
+  function showField(back) {
+    $("field-back").dataset.back = back;
+    $("f-title").textContent = TX.fieldTitle;
+    $("f-dek").textContent = TX.fieldDek;
+    const list = $("field-list"), ids = Object.keys(TX.enemies);
+    list.textContent = "";
+    let n = 0;
+    ids.forEach(function (id) {
+      const e = TX.enemies[id], got = !!met[id];
+      if (got) n++;
+      const li = document.createElement("li");
+      if (got) li.className = "got";
+      const cv = document.createElement("canvas");
+      cv.width = 128; cv.height = 128;
+      li.appendChild(cv);
+      li.insertAdjacentHTML("beforeend", "<b></b><small></small><span class=\"st\"></span>");
+      li.querySelector("b").textContent = got ? e.name : "???";
+      li.querySelector("small").textContent = got ? e.line : TX.fieldUnknown;
+      const st = li.querySelector(".st");
+      if (got) st.textContent = e.stat; else st.remove();
+      list.appendChild(li);
+      const c = cv.getContext("2d");
+      c.fillStyle = CD.COL.bg; c.fillRect(0, 0, 128, 128);
+      c.lineCap = "round"; c.lineJoin = "round";
+      const r = id === "mortgage" ? 46 : 40;
+      c.translate(64, id === "mortgage" ? 70 : 68);
+      if (got) CD.drawSprite(c, id, 0, 0, r, { t: 1.3, lw: 3 });
+      else { c.globalAlpha = 0.35; CD.drawSprite(c, id, 0, 0, r, { t: 1.3, lw: 3, col: "#4C5966" }); c.globalAlpha = 1; }
+    });
+    $("f-count").textContent = n + "/" + ids.length;
+    show("field");
   }
 
   // ---- Continue ----
@@ -251,7 +331,8 @@
       legend: won, hardway: won && used === 0, resourceful: used >= TX.cheats.length, flawless: won && f.wonGod,
       construct: won && f.btWhole, maincharacter: f.mainCharacter, dnd: f.dndClear, tiny: won && f.wonTiny,
       declined: r.bombsUsed >= 10, nevergaveup: r.continues >= 10, unknown: f.unknown, showingoff: f.cleanStage0,
-      expired: won && f.bossTime > 0 && f.bossTime < 60, fullsignal: f.fullSignal
+      expired: won && f.bossTime > 0 && f.bossTime < 60, fullsignal: f.fullSignal,
+      fieldguide: Object.keys(TX.enemies).every(function (id) { return met[id]; })
     };
   }
   function unlockTrophy(id) {
@@ -394,6 +475,7 @@
     if (MOVE_KEYS[k]) { keys[k.length === 1 ? k.toLowerCase() : k] = true; mouseOn = false; if (state === "play") e.preventDefault(); }
     if (k === "c" || k === "C") { e.preventDefault(); openCheats(); return; }
     if (k === "m" || k === "M") { toggleMute(); return; }
+    if (state === "play" && run && run.intro && (k === " " || k === "Enter" || k === "x" || k === "X")) { run.skipIntro(); e.preventDefault(); return; }
     if (state === "play") {
       if (k === " " || k === "x" || k === "X") { input.bomb = true; e.preventDefault(); }
       else if (k === "p" || k === "P" || k === "Escape") { pause(); e.preventDefault(); }
@@ -407,6 +489,7 @@
 
   canvas.addEventListener("pointerdown", function (e) {
     CD.sound.unlock();
+    if (state === "play" && run && run.intro) run.skipIntro();
     if (e.pointerType === "mouse") { mouseOn = true; setTarget(e); return; }
     if (dragId === null) { dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY; }
   });
@@ -444,7 +527,7 @@
     if (hudCache.bars !== p.power) {
       hudCache.bars = p.power;
       $("h-bars").innerHTML = [1, 2, 3, 4].map(function (i) { return '<i class="' + (i <= p.power ? "on" : "") + '"></i>'; }).join("");
-      $("h-bars").setAttribute("aria-label", "Signal " + p.power + " of 4");
+      $("h-bars").setAttribute("aria-label", "Coffee " + p.power + " of 4");
     }
     $("bomb-btn").disabled = p.bombs <= 0 || !p.alive;
   }
@@ -456,7 +539,8 @@
     last = t;
     const inp = readInput();
     if (state === "play" && run) { run.update(dt, inp); hud(); }
-    else if (state === "continue" && run) run.update(dt, {});
+    else if ((state === "continue" || state === "clear") && run) run.update(dt, {});
+    if (!$("intro").hidden && !(run && run.intro)) $("intro").hidden = true;
     const showDemo = !run || state === "title" || state === "results" || state === "trophies";
     if (showDemo && demo) {
       demo.update(dt, {});
@@ -476,6 +560,10 @@
     CD.sound.click();
     if ($("trophies-back").dataset.back === "results" && lastResult) show("results"); else showTitle();
   });
+  $("field-btn").addEventListener("click", function () { CD.sound.click(); showField("title"); });
+  $("field-back").addEventListener("click", function () { CD.sound.click(); showTitle(); });
+  $("next-btn").addEventListener("click", nextStage);
+  $("sc-cheats-btn").addEventListener("click", function () { CD.sound.click(); openCheats(); });
   $("cheats-btn").addEventListener("click", function () { CD.sound.unlock(); CD.sound.click(); openCheats(); });
   $("cheats-close").addEventListener("click", function () { CD.sound.click(); closeCheats(); });
   $("pause-btn").addEventListener("click", function () { CD.sound.click(); pause(); });
@@ -512,7 +600,8 @@
     boss: function () { CD.debug.stage(3); },
     win: function () { if (run && run.boss) run.killBoss(); },
     die: function () { if (run) { const g = cheats.god; cheats.god = false; run.player.inv = 0; run.hitPlayer(); cheats.god = g; } },
-    run: function () { return run; }
+    run: function () { return run; },
+    forget: function () { Object.keys(met).forEach(function (k) { delete met[k]; }); store.set("met", met); }
   };
 
   resize();

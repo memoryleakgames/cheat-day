@@ -1,20 +1,32 @@
-# Cheat Day: design (approved by the owner, 5 Dec 2026)
+# Cheat Day: design (approved by the owner, 5 Dec 2026; revised 5 Dec 2026 after the first playtest)
 
-Full doc: https://claude.ai/artifact/KXiXPYiqvwfJCWqWmbxopF
+Full doc (first version): https://claude.ai/artifact/KXiXPYiqvwfJCWqWmbxopF
 
-- **Pitch:** the impossible shooter you never beat as a kid, finally, on your lunch break. Your phone is the enemy.
-  It looks brutally hard because it is; a huge CHEATS button makes it a cakewalk, with full points and trophies.
-- **Genre:** sideways bullet-hell shooter. Auto-fire; you steer. One bomb per life ("Decline all calls").
-- **Run:** Spam texts, Robocalls, The group chat (about 90 s each), then the Extended Warranty Mothership (3 phases:
-  "We've been trying to reach you", a "please hold" shield with hold music, "Final notice"). About 5 minutes.
-  Unlimited continues from the start of the stage; the results count them.
+- **Pitch:** the impossible shooter you never beat as a kid, finally, on your lunch break. **The aliens grew up too:**
+  the invaders from that arcade game are now in their late 30s, like you. It looks brutally hard because it is; a huge
+  CHEATS button makes it a cakewalk, with full points and trophies.
+- **Revision (owner playtest, 5 Dec 2026):** the phone/spam-text enemies read as the game talking ("U WON" looked like a
+  stage clear), so the theme changed. Enemies are classic aliens with one grown-up prop each, and the joke is in how they
+  behave, not in text. Also: slower fire rate (harder without cheats, so the cheats matter more), a progress bar, a stage
+  clear card you click through, a new fighter, one scrolling world per stage.
+- **Genre:** sideways bullet-hell shooter. Auto-fire; you steer. One bomb per life ("Out of office").
+- **Aliens:** Grunt (lanyard, rush-hour lines), Bad back (back brace, slow and straight, tough), Burnout (fires in bursts,
+  then rests with Zs), Reply-all (splits into copies), Circle back (flies past, loops round, leaves), Plus-ones (pairs;
+  lose one and the other slows and stops firing), Helicopter parent (kids circle it, shielded until it goes), Best man
+  (long spiral "speech"). Boss: The Mortgage, a flying house.
+- **Intro cards:** the first time you ever meet an alien, the world drops to slow motion, the alien zooms up big with a
+  card (name, one line, a fake stat), then shrinks into place. About 2.4 s, tap to skip, once per device (saved).
+  Already met: a small name tag over it instead. Everyone met goes in the **Field guide** (title screen).
+- **Run:** The commute, The office, Wedding season (about 90 s each), then The Mortgage (3 phases: "25 years remaining",
+  "Variable rate. Please hold." shield with hold music, "Final payment"). About 5 minutes. A stage clear card between
+  stages (score, cheats used, Next, Open the cheats). Unlimited continues from the start of the stage.
 - **Without cheats:** 1 life, the whole ship is the hitbox, dense but fair patterns. A no-cheat win earns a rare trophy.
 - **Cheats (8):** god mode, 99 lives, bullet time, tiny ship, giant shots, all power-ups, big-head mode, Do Not Disturb.
   Menu behind an always-visible flashing button; each shows a magazine-style code that can also be typed.
-- **Full credit:** same score, deadpan announcer, about 15 trophies that reward cheating, a score asterisk
-  ("*Score verified by the honour system.").
-- **Look:** play area is neon vector lines on black with scanlines; menus and buttons are the studio frame.
-- **Controls:** thumb drag (relative, so the thumb never covers the ship), bomb and cheats buttons; arrows/WASD,
-  Space/X, C, P/Esc, M, mouse. Landscape only on phones.
+- **Full credit:** same score, deadpan announcer, 16 trophies that reward cheating, a score asterisk.
+- **Look:** play area is neon vector lines on black with scanlines and a dim two-layer world per stage (night city and
+  motorway; space-station office; marquees, fairy lights and a dance floor; orbit over the suburbs). Menus, buttons and the
+  intro card are the studio frame. Power-ups are coffee.
+- **Controls:** thumb drag (relative), bomb and cheats buttons; arrows/WASD, Space/X, C, P/Esc, M, mouse. Landscape only.
 - **Share:** text with score*, cheat emoji and link; 1080x1080 card; fixed 1200x630 link preview.
-- **Sound:** Web Audio: lasers, ringing enemies, music loops, hold music. **Analytics:** page views only.
+- **Sound:** Web Audio: lasers, music loops, hold music. **Analytics:** page views only.

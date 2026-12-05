@@ -21,7 +21,7 @@
   <meta property="og:image" content="https://memoryleakgames.com/cheat-day/images/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Cheat Day: a neon ship dodging a screen full of bullets from a giant call-centre mothership, with a big yellow Cheats button.">
+  <meta property="og:image:alt" content="Cheat Day: a neon fighter dodging a screen full of bullets from a flying house called The Mortgage, with a big yellow Cheats button.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Cheat Day">
   <meta name="twitter:description" content="The impossible shooter you never beat as a kid. Today you're allowed.">
@@ -47,9 +47,18 @@
     <button type="button" class="sq-btn" id="pause-btn" aria-label="Pause" hidden>II</button>
     <button type="button" class="sq-btn" id="mute-btn" aria-pressed="false" aria-label="Sound on">♪</button>
   </div>
-  <button type="button" class="bomb-btn" id="bomb-btn" hidden>Decline<br>all calls</button>
+  <button type="button" class="bomb-btn" id="bomb-btn" hidden>Out of<br>office</button>
   <div class="announce" id="announce" aria-live="polite"></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- A new alien's intro card (the alien itself zooms up in the play area) -->
+  <div class="intro-card" id="intro" aria-live="polite" hidden>
+    <p class="kicker" id="i-kicker"></p>
+    <h3 id="i-name"></h3>
+    <p class="i-line" id="i-line"></p>
+    <p class="i-stat" id="i-stat"></p>
+    <p class="i-skip" id="i-skip"></p>
+  </div>
 
   <!-- Title -->
   <section class="screen" id="s-title">
@@ -64,6 +73,7 @@
       <div class="tc-btns">
         <button type="button" class="btn primary" id="start-btn">Start ▶</button>
         <button type="button" class="btn" id="trophies-btn">Trophies</button>
+        <button type="button" class="btn small" id="field-btn">Field guide</button>
         <button type="button" class="btn small" id="fs-btn" hidden>Full screen</button>
         <p class="fine" id="best-line"></p>
       </div>
@@ -95,6 +105,22 @@
       <div class="c-foot">
         <p class="fine" id="c-hint"></p>
         <button type="button" class="btn primary" id="cheats-close">Back to the game ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stage clear -->
+  <section class="screen" id="s-clear" hidden>
+    <div class="card small-card">
+      <div class="tc-text">
+        <p class="kicker" id="sc-kicker"></p>
+        <h2 id="sc-line"></h2>
+        <p class="how" id="sc-score"></p>
+        <p class="how" id="sc-cheats"></p>
+      </div>
+      <div class="tc-btns">
+        <button type="button" class="btn primary" id="next-btn">Next ▶</button>
+        <button type="button" class="btn sunny" id="sc-cheats-btn">Open the cheats</button>
       </div>
     </div>
   </section>
@@ -152,6 +178,21 @@
     </div>
   </section>
 
+  <!-- Field guide -->
+  <section class="screen" id="s-field" hidden>
+    <div class="card cheats-card">
+      <div class="c-head">
+        <h2><span id="f-title">Field guide</span> <span class="count" id="f-count"></span></h2>
+        <p class="dek" id="f-dek"></p>
+      </div>
+      <ul class="field-list" id="field-list"></ul>
+      <div class="c-foot">
+        <p class="fine">Saved in this browser only.</p>
+        <button type="button" class="btn primary" id="field-back">Back</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Phones held upright: the game needs landscape -->
   <div class="rotate-hint" aria-live="polite">
     <div class="rotate-icon" aria-hidden="true">📱↻</div>
@@ -163,6 +204,7 @@
   <script src="js/writing.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/vector.js"></script>
+  <script src="js/sprites.js"></script>
   <script src="js/game.js"></script>
   <script src="js/stages.js"></script>
   <script src="js/card.js"></script>

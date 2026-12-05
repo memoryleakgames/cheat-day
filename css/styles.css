@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; }
 }
 .cheats-btn:active { transform: translate(calc(-50% + 3px), 3px); box-shadow: 2px 2px 0 var(--k); }
 @keyframes cheat-pulse { 50% { background: #FFE08A; } }
-body.st-cheats .cheats-btn, body.st-results .cheats-btn, body.st-trophies .cheats-btn { display: none; }
+body.st-cheats .cheats-btn, body.st-results .cheats-btn, body.st-trophies .cheats-btn, body.st-field .cheats-btn { display: none; }
 
 .corner-btns { position: fixed; top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 8px; z-index: 15; }
 .sq-btn {
@@ -90,12 +90,36 @@ body.st-cheats .cheats-btn, body.st-results .cheats-btn, body.st-trophies .cheat
 .toast.cheat { background: var(--sunny); }
 .toast.trophy { background: var(--glow); }
 
+/* A new alien's intro card: frame-styled, on the left while the alien zooms up on the right. */
+.intro-card {
+  position: fixed; left: max(14px, env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); z-index: 4;
+  width: min(42vw, 330px); padding: 12px 14px; pointer-events: none;
+  background: var(--paper); border: 3px solid var(--k); box-shadow: 5px 5px 0 var(--k);
+  animation: intro-in 0.18s steps(3, end);
+}
+@keyframes intro-in { from { transform: translate(-30px, -50%); opacity: 0; } }
+.intro-card h3 { margin: 0; font: 800 28px/1.05 Rubik, sans-serif; }
+.intro-card .kicker { color: var(--coral); font-weight: 800; }
+.i-line { margin-top: 6px; font-weight: 500; }
+.i-stat { display: inline-block; margin-top: 8px; padding: 3px 8px; background: var(--sunny); border: 3px solid var(--k); font: 700 13px/1.2 Rubik, sans-serif; }
+.i-skip { margin-top: 8px; font-size: 12px; color: var(--slate); }
+body:not(.st-play) .intro-card { display: none; }
+
+/* Field guide */
+.field-list { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 2px 6px 6px 2px; margin: 0; list-style: none; }
+.field-list li { display: grid; grid-template-columns: 64px 1fr; gap: 2px 10px; align-items: center; padding: 8px 10px; border: 3px solid var(--k); background: #E4DDCC; color: var(--slate); }
+.field-list li.got { background: var(--paper); color: var(--ink); box-shadow: 3px 3px 0 var(--k); }
+.field-list canvas { grid-row: span 3; width: 64px; height: 64px; background: var(--void); border: 3px solid var(--k); }
+.field-list b { font-size: 16px; }
+.field-list small { font-size: 13px; }
+.field-list .st { display: inline-block; justify-self: start; padding: 1px 6px; background: var(--sunny); border: 2px solid var(--k); font: 700 12px/1.3 Rubik, sans-serif; color: var(--ink); }
+
 /* ---- Frame: menus ---- */
 .screen {
   position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
   padding: max(58px, calc(env(safe-area-inset-top) + 54px)) var(--gut) max(14px, env(safe-area-inset-bottom));
 }
-#s-pause, #s-continue, #s-cheats, #s-trophies, #s-results { background: rgba(5, 6, 10, 0.55); }
+#s-pause, #s-continue, #s-cheats, #s-trophies, #s-results, #s-field, #s-clear { background: rgba(5, 6, 10, 0.55); }
 .card {
   width: min(100%, 640px); max-height: 100%; overflow: auto;
   display: flex; flex-direction: column; gap: 14px; padding: 18px 20px;
@@ -181,7 +205,11 @@ body:not(.st-title) .ml-arcade { display: none !important; }
     grid-template-areas: "list head" "list foot"; gap: 8px 14px; height: 100%;
   }
   .cheats-card .c-head { grid-area: head; }
-  .cheats-card .cheat-grid, .cheats-card .trophy-list { grid-area: list; }
+  .cheats-card .cheat-grid, .cheats-card .trophy-list, .cheats-card .field-list { grid-area: list; }
+  .field-list { gap: 6px; } .field-list li { padding: 4px 8px; grid-template-columns: 48px 1fr; }
+  .field-list canvas { width: 48px; height: 48px; } .field-list small { font-size: 12px; }
+  .intro-card { padding: 8px 10px; width: min(44vw, 300px); } .intro-card h3 { font-size: 21px; }
+  .i-line { font-size: 14px; margin-top: 3px; } .i-stat { margin-top: 4px; font-size: 12px; } .i-skip { display: none; }
   .cheats-card .c-foot { grid-area: foot; align-items: flex-end; }
   .cheats-card .c-foot .btn { width: 100%; }
   .c-head .dek { font-size: 13px; }
@@ -198,7 +226,7 @@ body:not(.st-title) .ml-arcade { display: none !important; }
   .announce { top: 45%; }
 }
 @media (max-width: 900px) { .hud .chip:nth-child(2) { display: none; } }
-@media (max-width: 560px) { .cheat-grid, .trophy-list { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .cheat-grid, .trophy-list, .field-list { grid-template-columns: 1fr; } }
 
 /* Phones held upright */
 .rotate-hint {

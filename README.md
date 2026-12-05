@@ -4,14 +4,15 @@ The impossible shooter you never beat as a kid. Today you're allowed. By [Memory
 Play it at **https://memoryleakgames.com/cheat-day/** on a computer or a phone held sideways.
 
 ## How it works
-- Your ship fires by itself. Dodge spam texts, robocalls and the group chat, then beat the Extended Warranty Mothership.
+- Your ship fires by itself. The aliens from the arcade game you never beat as a kid grew up too: dodge them through
+  the commute, the office and wedding season, then pay off The Mortgage.
 - One hit and you're out. Or press the big **Cheats** button: god mode, 99 lives, bullet time, tiny ship, giant shots,
   all power-ups, big-head mode, Do Not Disturb. You still get full points and every trophy.
 
 | Key | Action |
 | --- | --- |
 | Arrows / WASD / mouse | Move |
-| Space or X | Bomb ("Decline all calls") |
+| Space or X | Bomb ("Out of office") |
 | C | Cheats |
 | P or Esc | Pause |
 | M | Mute |

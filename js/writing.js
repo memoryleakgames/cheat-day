@@ -9,38 +9,45 @@
     dek: "The impossible shooter you never beat as a kid. Today you're allowed.",
     how: "Your ship fires by itself. Dodge everything. One hit and you're out. Or open the cheats.",
     keys: "Move: arrows, WASD or mouse · Bomb: Space · Cheats: C · Pause: P",
-    touchHow: "Drag anywhere to fly. Tap the bomb to clear the screen.",
+    touchHow: "Drag anywhere to fly. Tap Out of office to clear the screen.",
 
     stages: [
-      { name: "Spam texts", intro: "Stage 1", sub: "Spam texts" },
-      { name: "Robocalls", intro: "Stage 2", sub: "Robocalls" },
-      { name: "The group chat", intro: "Stage 3", sub: "The group chat" },
-      { name: "The Extended Warranty Mothership", intro: "Final stage", sub: "The Extended Warranty Mothership" }
+      { name: "The commute", intro: "Stage 1", sub: "The commute" },
+      { name: "The office", intro: "Stage 2", sub: "The office" },
+      { name: "Wedding season", intro: "Stage 3", sub: "Wedding season" },
+      { name: "The Mortgage", intro: "Final stage", sub: "The Mortgage" }
     ],
 
-    // Words written on enemies (stroke font, capitals). A list picks one at random.
+    // The aliens from the arcade game you never beat as a kid. They grew up too.
+    // name (also drawn as a tag in the stroke font, so capitals-safe), line, stat. Shown on the intro card the first
+    // time you meet one, and in the field guide.
+    enemies: {
+      grunt: { name: "Grunt", line: "Wanted to conquer Earth. Now does it 9 to 5.", stat: "Threat level: clocked in" },
+      badback: { name: "Bad back", line: "Can't turn round. Slept funny in 2019.", stat: "Armour: lumbar support" },
+      burnout: { name: "Burnout", line: "Gives 110%. Then needs a lie-down.", stat: "Fires: in bursts" },
+      replyall: { name: "Reply-all", line: "Hit it once and everyone gets a copy.", stat: "Copies: everyone" },
+      circleback: { name: "Circle back", line: "Flies past. Then circles back. Every time.", stat: "Agenda: unclear" },
+      plusone: { name: "Plus-one", line: "Never seen alone. Lose one and the other gets sad.", stat: "Dietary needs: noted" },
+      helicopter: { name: "Helicopter parent", line: "Hovers. Shields the little ones. Has notes.", stat: "Kids: off limits" },
+      bestman: { name: "Best man", line: "His speech has been going for nine minutes.", stat: "Speech: page 4 of 31" },
+      mortgage: { name: "The Mortgage", line: "25 years. Fixed rate. No escape.", stat: "Remaining balance: yes" }
+    },
+    introKicker: "New arrival",
+    introSkip: "Tap to skip",
+
+    // Words drawn in the play area (stroke font, capitals).
     labels: {
-      spam: ["WIN!!", "FREE $$$", "CLICK", "PRIZE", "U WON", "LOL"],
-      won: "U HAVE WON",
-      parcel: "PARCEL HELD",
-      mum: "HI MUM",
-      prize: "CLAIM NOW",
-      unknown: "NO CALLER ID",
-      scam: "SCAM LIKELY",
-      missed: "MISSED CALL",
-      seen: ["SEEN", "WHO'S IN?", "K", "?", "LOL OK"],
-      voice: "VOICE NOTE 4:32",
-      everyone: "@EVERYONE",
-      boss: "EXTENDED WARRANTY",
-      shield: ["PLEASE HOLD", "YOUR CALL IS", "IMPORTANT TO US"]
+      boss: "THE MORTGAGE",
+      balance: "REMAINING BALANCE",
+      shield: ["UNDER REVIEW", "PLEASE HOLD"]
     },
 
     // The announcer. Same praise whether you cheated or not: that's the joke.
     announce: {
       clear: ["Stage clear. No notes.", "Flawless.", "A natural.", "Textbook.", "Clean. Very clean.",
         "They'll be talking about that one.", "Exactly as the developers intended."],
-      boss: ["We've been trying to reach you.", "Please hold. Your call is important to us.", "Final notice."],
-      won: "Warranty: declined.",
+      boss: ["25 years remaining.", "Variable rate. Please hold.", "Final payment."],
+      won: "Paid off. Somehow.",
       ready: "Go."
     },
 
@@ -54,7 +61,7 @@
       wonCheats: ["Flawless victory.", "A masterclass. Truly.", "Speedrunners are taking notes.", "Exactly how the pros do it.",
         "Honestly? Inspiring."],
       wonClean: "No cheats. You absolute legend.",
-      lost: ["A strategic retreat.", "The phone wins this round.", "Call back later."],
+      lost: ["A strategic retreat.", "The aliens win this round.", "Rescheduled for next lunch."],
       fine: "*Score verified by the honour system.",
       best: "Best",
       newBest: "New best!"
@@ -67,7 +74,7 @@
       { id: "slow", name: "Bullet time", code: ["D", "D", "D", "T"], desc: "Everything but you at 30% speed.", emoji: "🐢" },
       { id: "tiny", name: "Tiny ship", code: ["L", "L", "D", "D", "I"], desc: "Your ship shrinks. So does its hitbox.", emoji: "🤏" },
       { id: "giant", name: "Giant shots", code: ["R", "R", "U", "U", "B"], desc: "Your shots are enormous.", emoji: "🔫" },
-      { id: "power", name: "All power-ups", code: ["U", "R", "D", "L", "K"], desc: "Full signal, forever.", emoji: "⚡" },
+      { id: "power", name: "All power-ups", code: ["U", "R", "D", "L", "K"], desc: "Maximum caffeine, forever.", emoji: "⚡" },
       { id: "bighead", name: "Big-head mode", code: ["L", "U", "R", "U", "H"], desc: "Every enemy gets a huge head. Easier to hit.", emoji: "👤" },
       { id: "dnd", name: "Do Not Disturb", code: ["D", "L", "D", "L", "N"], desc: "Enemy bullets vanish. Enemies don't.", emoji: "🌙" }
     ],
@@ -77,10 +84,28 @@
     cheatOn: "Cheat on: ",
     cheatOff: "Cheat off: ",
 
+    // The stage clear card.
+    clear: {
+      kicker: function (n) { return "Stage " + n + " clear"; },
+      bonus: "Stage score",
+      next: function (name) { return "Next: " + name + " ▶"; },
+      cheats: "Cheats used:",
+      clean: "No cheats. Actually.",
+      openCheats: "Open the cheats"
+    },
+
+    fieldTitle: "Field guide",
+    fieldDek: "Everyone you've met. They grew up too.",
+    fieldUnknown: "Not met yet",
+    fieldBtn: "Field guide",
+
+    bombLabel: "Out of<br>office",
+    pickupPop: "+1 COFFEE",
+
     trophiesTitle: "Trophies",
     trophyNew: "Trophy: ",
     trophies: [
-      { id: "legend", name: "Lunch break legend", how: "Beat the Mothership, any way at all." },
+      { id: "legend", name: "Lunch break legend", how: "Pay off The Mortgage, any way at all." },
       { id: "hardway", name: "Did it the hard way", how: "Beat the game with no cheats." },
       { id: "resourceful", name: "Resourceful", how: "Use all 8 cheats in one run." },
       { id: "flawless", name: "Flawless*", how: "Beat the boss in god mode." },
@@ -89,16 +114,17 @@
       { id: "dnd", name: "Do not disturb", how: "Clear a stage with Do Not Disturb on." },
       { id: "tiny", name: "Tiny but mighty", how: "Beat the boss with the tiny ship." },
       { id: "codetalker", name: "Code talker", how: "Type a cheat code instead of using the menu." },
-      { id: "declined", name: "Declined all calls", how: "Use 10 bombs in one run." },
+      { id: "declined", name: "Out of office", how: "Use 10 bombs in one run." },
       { id: "nevergaveup", name: "Never gave up", how: "Use 10 continues in one run." },
-      { id: "unknown", name: "Unknown number", how: "Lose a life in the first 3 seconds." },
-      { id: "showingoff", name: "Showing off", how: "Clear Spam texts with no cheats." },
-      { id: "expired", name: "Warranty expired", how: "Beat the boss in under 60 seconds." },
-      { id: "fullsignal", name: "Full signal", how: "Reach 4 bars without the All power-ups cheat." }
+      { id: "unknown", name: "Monday morning", how: "Lose a life in the first 3 seconds." },
+      { id: "showingoff", name: "Showing off", how: "Clear The commute with no cheats." },
+      { id: "expired", name: "Paid off early", how: "Beat The Mortgage in under 60 seconds." },
+      { id: "fullsignal", name: "Fully caffeinated", how: "Reach 4 coffees without the All power-ups cheat." },
+      { id: "fieldguide", name: "Field researcher", how: "Meet everyone in the field guide." }
     ],
 
     share: {
-      won: "Cheat Day: I beat the Extended Warranty Mothership.",
+      won: "Cheat Day: I paid off The Mortgage.",
       lost: function (stageName) { return "Cheat Day: I made it to " + stageName + "."; },
       legit: "*totally legit",
       clean: "No cheats. Actually.",
