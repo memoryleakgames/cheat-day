@@ -60,7 +60,7 @@
     this.time = 0;          // real seconds since creation (for animation)
     this.scroll = 0;        // background scroll
     this.shake = 0;
-    this.player = { x: 90, y: H / 2, alive: true, inv: 0, power: 1, bombs: 1, lives: 1, fireT: 0, dead: 0 };
+    this.player = { x: 90, y: H / 2, alive: true, inv: 0, power: 1, earned: 1, bombs: 1, lives: 1, fireT: 0, dead: 0 };
     this.markUsed();
   }
   CD.Run = Run;
@@ -96,7 +96,8 @@
     const p = this.player;
     p.x = 90; p.y = H / 2; p.alive = true; p.inv = 1.2; p.bombs = 1; p.dead = 0;
     p.lives = this.cheats.lives ? 99 : 1;
-    if (index === 0 || !this.keepPower) p.power = this.cheats.power ? 4 : 1;
+    if (index === 0 || !this.keepPower) p.earned = 1;
+    p.power = this.cheats.power ? 4 : p.earned;
     this.keepPower = false;
     this.emit("stageStart", { index: index });
   };
@@ -241,7 +242,7 @@
     p.x = Math.max(14, Math.min(this.W - 14, p.x));
     p.y = Math.max(12, Math.min(H - 12, p.y));
     if (input.bomb) this.bomb();
-    if (this.cheats.power) p.power = 4;
+    p.power = this.cheats.power ? 4 : p.earned; // bars you earned yourself come back when the cheat goes off
 
     // Auto-fire
     if (this.state !== "play") return;
@@ -362,9 +363,10 @@
       k.t += dt; k.x -= 55 * dt; k.y += Math.sin(k.t * 3) * 20 * dt;
       if (!this.demo && p.alive && Math.hypot(k.x - p.x, k.y - p.y) < 22) {
         this.pickups.splice(i, 1);
-        if (p.power < 4) {
-          p.power++;
-          if (p.power === 4 && !this.cheats.power) this.flags.fullSignal = true;
+        if (p.earned < 4) {
+          p.earned++;
+          if (!this.cheats.power) p.power = p.earned;
+          if (p.earned === 4 && !this.cheats.power) this.flags.fullSignal = true;
           this.pop(k.x, k.y - 14, "+1 BAR", COL.ship);
         } else { this.score += T.PTS_FULL_PICKUP; this.pop(k.x, k.y - 14, String(T.PTS_FULL_PICKUP), COL.ship); }
         this.emit("pickup", {});
@@ -459,7 +461,7 @@
     if (this.cheats.god) return;
     if (this.runTime < 3) this.flags.unknown = true;
     p.alive = false; p.lives--; p.dead = 1.1;
-    p.power = this.cheats.power ? 4 : 1;
+    p.earned = 1; p.power = this.cheats.power ? 4 : 1;
     this.explode(p.x, p.y, COL.ship, 26);
     this.shake = 10;
     // Clear bullets near the wreck so a respawn is fair.
@@ -507,7 +509,7 @@
     if (on) this.used[id] = true;
     const p = this.player;
     if (id === "lives") p.lives = on ? 99 : Math.min(p.lives, 1) || 1;
-    if (id === "power" && on) p.power = 4;
+    if (id === "power") p.power = on ? 4 : p.earned;
     if (id === "dnd" && on) {
       const self = this;
       this.bullets.forEach(function (o) { self.fx.push({ k: "poof", x: o.x, y: o.y, t: 0, life: 0.35, col: COL[o.col] }); });
