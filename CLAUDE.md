@@ -22,6 +22,10 @@ Classic scripts sharing `window.CD`; load order writing, audio, vector, sprites,
   stroke font (`CD.textPath`), big-head faces.
 - `js/sprites.js` – `CD.drawSprite(ctx, type, x, y, r, o)`: each alien is a body (own colour) plus one grown-up prop
   (second colour), facing left; `CD.drawShip` (the player's fighter, wings tilt with `bank`), `CD.drawCoffee` (power-up).
+- `js/flat.js` – PROTOTYPE (5 Dec 2026), only with `?flat` in the address: muted plan-view floor drawn once and
+  scrolled slowly, opaque flat-icon sprites with a thin ink outline, bullets styled to what fired them. Only The office
+  is drawn (its aliens become a sticky note, filing cabinet, stapler, printer and office chair; writing in
+  `TEXT.flatEnemies`); `?flat` starts at The office. Owner to decide whether the whole game moves to this look.
 - `js/game.js` – the rules engine and renderer, no DOM: `CD.TUNING` (all numbers), `CD.ENEMY`, `new CD.Run({cheats,
   onEvent})`, `start(stage)`, `update(dt, input)`, `setCheat`, `bomb`, `continueStage`, `CD.render(ctx, run, scale)`.
   The world is 360 units tall; `run.W` follows the screen shape.

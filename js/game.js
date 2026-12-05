@@ -170,7 +170,7 @@
   R.addBullet = function (x, y, a, speed, col, kind, r) {
     if (this.cheats.dnd && !this.demo) return;
     this.bullets.push({ x: x, y: y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, r: r || (kind === "face" ? 5 : 3.6),
-      col: col, kind: kind || "dot" });
+      col: col, kind: kind || "dot", src: this.srcType || "" });
   };
 
   R.aimAt = function (x, y) { return Math.atan2(this.player.y - y, this.player.x - x); };
@@ -178,6 +178,7 @@
   // Fire patterns. f = { p, n, spread, speed, rot, r }
   R.pattern = function (x, y, f, src) {
     const col = f.col || src.bullet, kind = f.kind || src.kind;
+    this.srcType = src.type || "boss";   // which sprite fired it (the flat look styles bullets by this)
     if (f.p === "aimed" || f.p === "fan") {
       const n = f.n || 1, base = f.p === "aimed" ? this.aimAt(x, y) : (f.dir != null ? f.dir : Math.PI);
       for (let i = 0; i < n; i++) this.addBullet(x, y, base + (i - (n - 1) / 2) * (f.spread || 0), f.speed, col, kind, f.r);
@@ -643,13 +644,13 @@
   CD.render = function (ctx, run, scale) {
     const W = run.W;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = COL.bg;
+    ctx.fillStyle = CD.FLAT ? "#CBD1D6" : COL.bg;
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     let sx = 0, sy = 0;
     if (run.shake > 0) { sx = rnd(-1, 1) * run.shake; sy = rnd(-1, 1) * run.shake; }
     ctx.setTransform(scale, 0, 0, scale, sx * scale, sy * scale);
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    drawBackdrop(ctx, run, W);
+    if (CD.FLAT) CD.drawFlatBackdrop(ctx, run, W, scale); else drawBackdrop(ctx, run, W);
     drawPickups(ctx, run);
     drawEnemies(ctx, run);
     if (run.boss) drawBoss(ctx, run);
@@ -809,8 +810,14 @@
     if (run.demo || !p.alive) return;
     if (p.inv > 0 && Math.floor(run.time * 14) % 2 === 0) return;
     const sc = run.cheats.tiny ? T.TINY : 1, r = T.SHIP_R * sc;
-    CD.drawShip(ctx, p.x, p.y, r, { bank: p.bank, lw: 1.6 * Math.max(0.6, sc) });
-    if (run.cheats.god) {
+    if (CD.FLAT) CD.drawFlatShip(ctx, p.x, p.y, r * 1.1, { bank: p.bank, lw: 1.3 * Math.max(0.6, sc) });
+    else CD.drawShip(ctx, p.x, p.y, r, { bank: p.bank, lw: 1.6 * Math.max(0.6, sc) });
+    if (run.cheats.god && CD.FLAT) {
+      ctx.beginPath(); CD.circlePath(ctx, p.x, p.y, r * 1.8 + Math.sin(run.time * 6) * 2);
+      ctx.strokeStyle = CD.FLATCOL.ink; ctx.lineWidth = 3.2; ctx.stroke(); ctx.strokeStyle = CD.FLATCOL.sunny; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(p.x, p.y - r * 1.6, r * 0.8, r * 0.25, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = CD.FLATCOL.ink; ctx.lineWidth = 3.2; ctx.stroke(); ctx.strokeStyle = CD.FLATCOL.sunny; ctx.lineWidth = 1.8; ctx.stroke();
+    } else if (run.cheats.god) {
       ctx.beginPath();
       CD.circlePath(ctx, p.x, p.y, r * 1.7 + Math.sin(run.time * 6) * 2);
       CD.glow(ctx, COL.sunny, 1);
@@ -823,6 +830,7 @@
   function drawShots(ctx, run) {
     const s = run.shots;
     if (!s.length) return;
+    if (CD.FLAT) { CD.drawFlatShots(ctx, s, 9 / T.SHOT_SPEED); return; }
     ctx.beginPath();
     for (let i = 0; i < s.length; i++) {
       const o = s[i];
@@ -836,6 +844,7 @@
   function drawBullets(ctx, run) {
     const bs = run.bullets;
     if (!bs.length) return;
+    if (CD.FLAT) { CD.drawFlatBullets(ctx, bs); return; }
     const groups = {};
     for (let i = 0; i < bs.length; i++) (groups[bs[i].col] || (groups[bs[i].col] = [])).push(bs[i]);
     for (const c in groups) {
@@ -854,14 +863,15 @@
     for (let i = 0; i < run.enemies.length; i++) {
       const e = run.enemies[i];
       if (e === hide) continue;
-      CD.drawSprite(ctx, e.type, e.x, e.y, e.r, { t: run.time + e.phase, col: e.flash > 0 ? COL.white : null,
-        resting: e.resting, sad: e.sad, shield: run.shielded(e) });
+      const so = { t: run.time + e.phase, col: e.flash > 0 ? COL.white : null, flash: e.flash > 0, open: e.open > 0,
+        resting: e.resting, sad: e.sad, shield: run.shielded(e) };
+      if (!(CD.FLAT && CD.drawFlatSprite(ctx, e.type, e.x, e.y, e.r, so))) CD.drawSprite(ctx, e.type, e.x, e.y, e.r, so);
       if (e.tag > 0) {
-        const n = CD.TEXT.enemies[e.d.intro];
+        const n = CD.enemyText(e.d.intro);
         if (n) {
           ctx.globalAlpha = Math.min(1, e.tag);
           ctx.beginPath(); CD.textPath(ctx, n.name, e.x, e.y - e.r - 12, 6.5, "center");
-          ctx.strokeStyle = COL.white; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+          ctx.strokeStyle = CD.FLAT ? CD.FLATCOL.ink : COL.white; ctx.lineWidth = CD.FLAT ? 1.3 : 1; ctx.stroke(); ctx.globalAlpha = 1;
         }
       }
       if (big) {
@@ -901,6 +911,7 @@
       const k = run.pickups[i];
       ctx.beginPath();
       CD.circlePath(ctx, k.x, k.y, 12 + Math.sin(k.t * 6) * 1.5);
+      if (CD.FLAT) { ctx.fillStyle = CD.FLATCOL.glow; ctx.fill(); ctx.strokeStyle = CD.FLATCOL.ink; ctx.lineWidth = 1.4; ctx.stroke(); CD.drawFlatCoffee(ctx, k.x - 1, k.y + 1, 8); continue; }
       ctx.globalAlpha = 0.5; ctx.strokeStyle = COL.ship; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
       CD.drawCoffee(ctx, k.x - 1, k.y + 1, 8, k.t);
     }
@@ -915,14 +926,15 @@
       else if (f.k === "ring") CD.circlePath(ctx, f.x, f.y, f.r * (0.3 + f.t / f.life));
       else if (f.k === "poof") CD.circlePath(ctx, f.x, f.y, 2 + f.t * 20);
       else if (f.k === "wave") CD.circlePath(ctx, f.x, f.y, 20 + (f.t / f.life) * 600);
-      ctx.strokeStyle = f.col; ctx.lineWidth = f.k === "wave" ? 4 : 1.5; ctx.stroke();
+      if (CD.FLAT) { ctx.strokeStyle = CD.FLATCOL.ink; ctx.lineWidth = f.k === "wave" ? 6 : 3; ctx.stroke(); }
+      ctx.strokeStyle = f.col || COL.white; ctx.lineWidth = f.k === "wave" ? 4 : 1.5; ctx.stroke();
     }
     ctx.globalAlpha = 1;
     for (let i = 0; i < run.pops.length; i++) {
       const p = run.pops[i];
       ctx.globalAlpha = Math.max(0, 1 - p.t / 1.1);
       ctx.beginPath(); CD.textPath(ctx, p.text, p.x, p.y, 7, "center");
-      ctx.strokeStyle = p.col; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.strokeStyle = CD.FLAT ? CD.FLATCOL.ink : p.col; ctx.lineWidth = CD.FLAT ? 1.5 : 1.2; ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
@@ -940,9 +952,15 @@
       f = Math.min(1, run.stageT / T.STAGE_LEN); col = COL.ship;
     }
     ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y);
-    ctx.globalAlpha = 0.3; ctx.strokeStyle = COL.white; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
-    if (f > 0) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (x1 - x0) * f, y); CD.glow(ctx, col, 2.4); }
+    if (CD.FLAT) {
+      ctx.strokeStyle = CD.FLATCOL.ink; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = "#E9E6DE"; ctx.lineWidth = 2.6; ctx.stroke();
+      if (f > 0) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (x1 - x0) * f, y); ctx.strokeStyle = CD.FLATCOL.glow; ctx.lineWidth = 2.6; ctx.stroke(); }
+    } else {
+      ctx.globalAlpha = 0.3; ctx.strokeStyle = COL.white; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+      if (f > 0) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (x1 - x0) * f, y); CD.glow(ctx, col, 2.4); }
+    }
     if (!run.st.boss) {
+      if (CD.FLAT) CD.drawFlatShip(ctx, x0 + (x1 - x0) * f, y - 1, 5.5, { lw: 0.9 }); else
       CD.drawShip(ctx, x0 + (x1 - x0) * f, y - 1, 5, { lw: 1 });
       // A little flag at the finish.
       ctx.beginPath(); ctx.moveTo(x1 + 6, y + 3); ctx.lineTo(x1 + 6, y - 9); ctx.lineTo(x1 + 14, y - 6); ctx.lineTo(x1 + 6, y - 3);
@@ -955,8 +973,8 @@
     const i = run.intro, o = i.obj, boss = i.type === "mortgage";
     const zin = Math.min(1, i.t / 0.25), zout = Math.max(0, (i.t - (i.dur - 0.35)) / 0.35);
     const ease = function (v) { return v * v * (3 - 2 * v); };
-    ctx.globalAlpha = 0.55 * (1 - ease(zout)) * ease(zin);
-    ctx.fillStyle = COL.bg; ctx.fillRect(-20, -20, W + 40, H + 40);
+    ctx.globalAlpha = (CD.FLAT ? 0.4 : 0.55) * (1 - ease(zout)) * ease(zin);
+    ctx.fillStyle = CD.FLAT ? "#2C343D" : COL.bg; ctx.fillRect(-20, -20, W + 40, H + 40);
     ctx.globalAlpha = 1;
     const baseR = boss ? 105 : o.r, bigR = boss ? 120 : Math.min(70, o.r * 4.2);
     const bx = W * 0.66, by = H * 0.5;
@@ -965,7 +983,8 @@
     const x = bx + (tx - bx) * k, y = by + (ty - by) * k;
     const r = (baseR + (bigR - baseR) * z) + (baseR - (baseR + (bigR - baseR) * z)) * k;
     const type = boss ? "mortgage" : o.type;
-    CD.drawSprite(ctx, type, x, y, r, { t: run.time + (o.phase || 0), lw: 1.5 + (r / baseR - 1) * 0.6, resting: false });
+    const io = { t: run.time + (o.phase || 0), lw: 1.5 + (r / baseR - 1) * 0.6, resting: false };
+    if (!(CD.FLAT && CD.drawFlatSprite(ctx, type, x, y, r, { t: io.t, lw: 1.4 * r / baseR }))) CD.drawSprite(ctx, type, x, y, r, io);
     if (o.partner && !boss && !k) CD.drawSprite(ctx, o.partner.type, x + r * 1.6, y + r * 0.5, r * 0.8, { t: run.time + 1, lw: 2 });
   }
 })();

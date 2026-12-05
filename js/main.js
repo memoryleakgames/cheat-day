@@ -15,12 +15,13 @@
   };
   let trophies = store.get("trophies", []);
   let best = store.get("best", 0);
-  const met = store.get("met", {});   // field guide: aliens met (the run marks them, we save)
+  const met = store.get(CD.FLAT ? "met-flat" : "met", {});   // field guide: aliens met (the run marks them, we save)
 
   // ---- Touch / orientation ----
   const coarse = window.matchMedia("(pointer: coarse)");
   let touch = coarse.matches;
   document.body.classList.toggle("touch", touch);
+  document.body.classList.toggle("flat", !!CD.FLAT);
   window.addEventListener("touchstart", function () { touch = true; document.body.classList.add("touch"); syncButtons(); }, { once: true, passive: true });
 
   function checkOrientation() {
@@ -53,7 +54,7 @@
   function newDemo() {
     demo = new CD.Run({ demo: true });
     demo.W = worldW;
-    demo.start(Math.floor(Math.random() * 3));
+    demo.start(CD.FLAT ? 1 : Math.floor(Math.random() * 3));
     demo.age = 0;
   }
 
@@ -95,7 +96,7 @@
     run.W = worldW;
     runTrophies = [];
     show("play");
-    run.start(0);
+    run.start(CD.FLAT ? 1 : 0);   // the flat prototype only has The office so far
   }
 
   function pause() {
@@ -214,7 +215,7 @@
       checkTrophies();
       setTimeout(function () { if (run && run.state === "clear" && state === "play") showClear(); }, 1100);
     } else if (name === "meet") {
-      store.set("met", met);
+      store.set(CD.FLAT ? "met-flat" : "met", met);
       if (d.intro) showIntro(d.type);
       checkTrophies();
     } else if (name === "bossPhase") {
@@ -237,7 +238,7 @@
 
   // ---- A new alien's intro card ----
   function showIntro(type) {
-    const e = TX.enemies[type];
+    const e = CD.enemyText(type);
     $("i-kicker").textContent = TX.introKicker;
     $("i-name").textContent = e.name;
     $("i-line").textContent = e.line;
@@ -601,7 +602,7 @@
     win: function () { if (run && run.boss) run.killBoss(); },
     die: function () { if (run) { const g = cheats.god; cheats.god = false; run.player.inv = 0; run.hitPlayer(); cheats.god = g; } },
     run: function () { return run; },
-    forget: function () { Object.keys(met).forEach(function (k) { delete met[k]; }); store.set("met", met); }
+    forget: function () { Object.keys(met).forEach(function (k) { delete met[k]; }); store.set(CD.FLAT ? "met-flat" : "met", met); }
   };
 
   resize();

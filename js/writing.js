@@ -32,6 +32,14 @@
       bestman: { name: "Best man", line: "His speech has been going for nine minutes.", stat: "Speech: page 4 of 31" },
       mortgage: { name: "The Mortgage", line: "25 years. Fixed rate. No escape.", stat: "Remaining balance: yes" }
     },
+    // PROTOTYPE (?flat): the office's aliens as office objects, keyed by the alien they replace.
+    flatEnemies: {
+      grunt: { name: "Sticky note", line: "Says CALL BACK. Nobody knows who wrote it.", stat: "Adhesion: fading" },
+      badback: { name: "Filing cabinet", line: "Heavy. Slow. Full of 2009.", stat: "Drawers: one sticks" },
+      burnout: { name: "Stapler", line: "Fires twelve staples, then jams. Every time.", stat: "Staples: never when needed" },
+      replyall: { name: "Printer", line: "Hit it and it prints copies. Of everything.", stat: "Status: paper jam in tray 2" },
+      circleback: { name: "Office chair", line: "Rolls past. Rolls back. Nobody's sitting in it.", stat: "Height: stuck at lowest" }
+    },
     introKicker: "New arrival",
     introSkip: "Tap to skip",
 
@@ -133,5 +141,10 @@
       cantCopy: "Couldn't copy here. Try a screenshot!",
       cantSave: "Can't save the picture from here. Try a screenshot!"
     }
+  };
+
+  // The intro-card / name-tag text for an enemy type (the flat prototype swaps in its office objects).
+  CD.enemyText = function (id) {
+    return (CD.FLAT && CD.TEXT.flatEnemies[id]) || CD.TEXT.enemies[id];
   };
 })();
