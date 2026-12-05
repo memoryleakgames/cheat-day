@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Cheat Day · MemoryLeak Games</title>
+  <meta name="description" content="The impossible shooter you never beat as a kid. Today you're allowed: the cheats menu is right there, and you still get full credit.">
+  <meta name="theme-color" content="#05060A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+
+  <link rel="canonical" href="https://memoryleakgames.com/cheat-day/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://memoryleakgames.com/cheat-day/">
+  <meta property="og:title" content="Cheat Day">
+  <meta property="og:description" content="The impossible shooter you never beat as a kid. Today you're allowed.">
+  <meta property="og:image" content="https://memoryleakgames.com/cheat-day/images/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Cheat Day: a neon ship dodging a screen full of bullets from a giant call-centre mothership, with a big yellow Cheats button.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cheat Day">
+  <meta name="twitter:description" content="The impossible shooter you never beat as a kid. Today you're allowed.">
+  <meta name="twitter:image" content="https://memoryleakgames.com/cheat-day/images/social-card.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="st-title">
+  <canvas id="game" aria-label="Cheat Day play area"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- In-game frame: score, cheats, pause, bomb -->
+  <div class="hud" id="hud" hidden>
+    <span class="chip score" id="h-score">0</span>
+    <span class="chip" id="h-stage">Stage 1</span>
+    <span class="chip vitals"><span class="bars" id="h-bars" aria-label="Signal"></span><span id="h-lives"></span><span id="h-bombs"></span></span>
+  </div>
+  <button type="button" class="cheats-btn" id="cheats-btn" aria-haspopup="dialog">Cheats</button>
+  <div class="corner-btns">
+    <button type="button" class="sq-btn" id="pause-btn" aria-label="Pause" hidden>II</button>
+    <button type="button" class="sq-btn" id="mute-btn" aria-pressed="false" aria-label="Sound on">♪</button>
+  </div>
+  <button type="button" class="bomb-btn" id="bomb-btn" hidden>Decline<br>all calls</button>
+  <div class="announce" id="announce" aria-live="polite"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Title -->
+  <section class="screen" id="s-title">
+    <div class="card title-card">
+      <div class="tc-text">
+        <p class="kicker">MemoryLeak Games presents</p>
+        <h1 id="t-title">Cheat Day</h1>
+        <p class="dek" id="t-dek"></p>
+        <p class="how" id="t-how"></p>
+        <p class="keys" id="t-keys"></p>
+      </div>
+      <div class="tc-btns">
+        <button type="button" class="btn primary" id="start-btn">Start ▶</button>
+        <button type="button" class="btn" id="trophies-btn">Trophies</button>
+        <button type="button" class="btn small" id="fs-btn" hidden>Full screen</button>
+        <p class="fine" id="best-line"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section class="screen" id="s-pause" hidden>
+    <div class="card small-card">
+      <div class="tc-text">
+        <h2>Paused</h2>
+        <p class="how">Take your time. The bullets will wait.</p>
+      </div>
+      <div class="tc-btns">
+        <button type="button" class="btn primary" id="resume-btn">Resume ▶</button>
+        <button type="button" class="btn" id="quit-btn">Quit to title</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cheats -->
+  <section class="screen" id="s-cheats" role="dialog" aria-labelledby="c-title" hidden>
+    <div class="card cheats-card">
+      <div class="c-head">
+        <h2 id="c-title">Cheats</h2>
+        <p class="dek" id="c-dek"></p>
+      </div>
+      <div class="cheat-grid" id="cheat-grid"></div>
+      <div class="c-foot">
+        <p class="fine" id="c-hint"></p>
+        <button type="button" class="btn primary" id="cheats-close">Back to the game ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Continue -->
+  <section class="screen" id="s-continue" hidden>
+    <div class="card small-card">
+      <div class="tc-text">
+        <h2>Continue? <span class="count" id="k-count">10</span></h2>
+        <p class="how" id="k-line"></p>
+        <p class="fine">Back to the start of the stage. Continues are unlimited.</p>
+      </div>
+      <div class="tc-btns">
+        <button type="button" class="btn primary" id="continue-btn">Continue ▶</button>
+        <button type="button" class="btn sunny" id="k-cheats-btn">Open the cheats</button>
+        <button type="button" class="btn small" id="giveup-btn">Give up</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="screen" id="s-results" hidden>
+    <div class="card results-card">
+      <div class="tc-text">
+        <p class="kicker" id="r-kicker"></p>
+        <h2 id="r-line"></h2>
+        <p class="big-score"><span id="r-score">0</span><sup>*</sup></p>
+        <p class="r-stats" id="r-stats"></p>
+        <p class="r-cheats" id="r-cheats"></p>
+        <ul class="r-new" id="r-new"></ul>
+        <p class="fine" id="r-fine"></p>
+      </div>
+      <div class="tc-btns">
+        <button type="button" class="btn primary" id="share-btn">Share ▶</button>
+        <button type="button" class="btn" id="save-btn">Save image</button>
+        <button type="button" class="btn" id="again-btn">Play again</button>
+        <button type="button" class="btn small" id="r-trophies-btn">Trophies</button>
+        <p class="status" id="r-status" role="status"></p>
+      </div>
+    </div>
+    <canvas id="share-card" width="1080" height="1080" hidden></canvas>
+  </section>
+
+  <!-- Trophies -->
+  <section class="screen" id="s-trophies" hidden>
+    <div class="card cheats-card">
+      <div class="c-head">
+        <h2>Trophies <span class="count" id="tr-count"></span></h2>
+      </div>
+      <ul class="trophy-list" id="trophy-list"></ul>
+      <div class="c-foot">
+        <p class="fine">Saved in this browser only.</p>
+        <button type="button" class="btn primary" id="trophies-back">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phones held upright: the game needs landscape -->
+  <div class="rotate-hint" aria-live="polite">
+    <div class="rotate-icon" aria-hidden="true">📱↻</div>
+    <p>Turn your phone sideways to play.</p>
+    <p class="rotate-tip">Already sideways? Rotation may be locked: on iPhone, swipe down from the top-right corner
+      and tap the lock button with the circular arrow.</p>
+  </div>
+
+  <script src="js/writing.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/vector.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/stages.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/main.js"></script>
+  <script src="https://memoryleakgames.com/brand/arcade-bar.js" data-mode="corner" data-corner="top-left" defer></script>
+  <script src="https://memoryleakgames.com/brand/home-screen-tip.js" defer></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4a791e67596e4e0abd8a92e2fd5c1e85"}'></script>
+</body>
+</html>
