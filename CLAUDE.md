@@ -4,6 +4,7 @@ Studio-wide rules (stack, look, palette, tone, git) are in `../CLAUDE.md`. This 
 Planned repo `memoryleakgames/cheat-day`, to be served by GitHub Pages at https://memoryleakgames.com/cheat-day/
 (not created or pushed yet: ask the owner first). `DESIGN.md` summarises the design the owner approved on 5 Dec 2026
 (full doc: https://claude.ai/artifact/KXiXPYiqvwfJCWqWmbxopF); change it when the rules change.
+Writing review doc (all player-facing copy, from writing.js, 5 Dec 2026): https://claude.ai/artifact/Kjpr6kiprF9iXbqEfqWwHt
 
 ## What it is
 A sideways bullet-hell shooter where the enemy is your phone (spam texts, robocalls, the group chat, the Extended
