@@ -16,7 +16,7 @@
     SHIP_SPEED: 240,        // keyboard speed, units/s
     MOUSE_SPEED: 520,       // the most the ship moves per second when following the mouse
     TOUCH_GAIN: 1.3,        // ship moves this much per unit the thumb moves
-    FIRE_RATE: [0, 7, 7, 8, 8.5],
+    FIRE_RATE: [0, 4.5, 4.5, 5, 5.5],  // shots per second by coffee level (slow on purpose: cheats are the point)
     SHOT_SPEED: 640,
     SHOT_DMG: [0, 2, 1.4, 1.3, 1.15],
     SHIP_R: 12,             // drawn size
