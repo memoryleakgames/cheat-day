@@ -96,16 +96,17 @@ body.st-cheats .cheats-btn, body.st-results .cheats-btn, body.st-trophies .cheat
 /* A new alien's intro card: frame-styled, on the left while the alien zooms up on the right. */
 .intro-card {
   position: fixed; left: max(14px, env(safe-area-inset-left)); top: 50%; transform: translateY(-50%); z-index: 4;
-  width: min(42vw, 330px); padding: 12px 14px; pointer-events: none;
+  width: min(50vw, 420px); padding: 16px 18px; cursor: pointer;
   background: var(--paper); border: 3px solid var(--k); box-shadow: 5px 5px 0 var(--k);
   animation: intro-in 0.18s steps(3, end);
 }
 @keyframes intro-in { from { transform: translate(-30px, -50%); opacity: 0; } }
-.intro-card h3 { margin: 0; font: 800 28px/1.05 Rubik, sans-serif; }
+.intro-card h3 { margin: 0; font: 800 36px/1.05 Rubik, sans-serif; }
 .intro-card .kicker { color: var(--coral); font-weight: 800; }
-.i-line { margin-top: 6px; font-weight: 500; }
-.i-stat { display: inline-block; margin-top: 8px; padding: 3px 8px; background: var(--sunny); border: 3px solid var(--k); font: 700 13px/1.2 Rubik, sans-serif; }
-.i-skip { margin-top: 8px; font-size: 12px; color: var(--slate); }
+.i-line { margin-top: 8px; font-size: 18px; font-weight: 500; }
+.i-more { margin-top: 6px; color: var(--slate); }
+.i-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.i-stat { display: inline-block; padding: 3px 8px; background: var(--sunny); border: 3px solid var(--k); font: 700 13px/1.2 Rubik, sans-serif; }
 body:not(.st-play) .intro-card { display: none; }
 
 /* Field guide */
@@ -211,8 +212,9 @@ body:not(.st-title) .ml-arcade { display: none !important; }
   .cheats-card .cheat-grid, .cheats-card .trophy-list, .cheats-card .field-list { grid-area: list; }
   .field-list { gap: 6px; } .field-list li { padding: 4px 8px; grid-template-columns: 48px 1fr; }
   .field-list canvas { width: 48px; height: 48px; } .field-list small { font-size: 12px; }
-  .intro-card { padding: 8px 10px; width: min(44vw, 300px); } .intro-card h3 { font-size: 21px; }
-  .i-line { font-size: 14px; margin-top: 3px; } .i-stat { margin-top: 4px; font-size: 12px; } .i-skip { display: none; }
+  .intro-card { padding: 8px 10px; width: min(52vw, 360px); } .intro-card h3 { font-size: 22px; }
+  .i-line { font-size: 14px; margin-top: 3px; } .i-more { font-size: 13px; margin-top: 2px; }
+  .i-foot { margin-top: 6px; } .i-stat { font-size: 12px; } .intro-card .btn.small { min-height: 30px; }
   .cheats-card .c-foot { grid-area: foot; align-items: flex-end; }
   .cheats-card .c-foot .btn { width: 100%; }
   .c-head .dek { font-size: 13px; }

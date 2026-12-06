@@ -52,12 +52,12 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <!-- A new alien's intro card (the alien itself zooms up in the play area) -->
-  <div class="intro-card" id="intro" aria-live="polite" hidden>
+  <div class="intro-card" id="intro" role="dialog" aria-labelledby="i-name" aria-live="polite" hidden>
     <p class="kicker" id="i-kicker"></p>
     <h3 id="i-name"></h3>
     <p class="i-line" id="i-line"></p>
-    <p class="i-stat" id="i-stat"></p>
-    <p class="i-skip" id="i-skip"></p>
+    <p class="i-more" id="i-more"></p>
+    <div class="i-foot"><p class="i-stat" id="i-stat"></p><button type="button" class="btn primary small" id="i-go">Got it ▶</button></div>
   </div>
 
   <!-- Title -->

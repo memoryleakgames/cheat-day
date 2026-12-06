@@ -50,8 +50,9 @@ Classic scripts sharing `window.CD`; load order writing, audio, vector, sprites,
 - Death without lives left → Continue? (10 s) → restart the stage with the score it started with. 99 lives respawns in place.
 - A stage ends in run state `clear` and waits for the stage clear card's Next (`run.nextStage()`); the Next button
   stays disabled for 0.9 s so bomb-mashing can't skip it.
-- Intro cards: `run.notice(type)` when an alien first comes on screen; first ever → `run.intro` (world at 4% speed for
-  2.4 s, tap/Enter skips); already met → a name tag. Met aliens are saved in `cheatday.met` (the field guide).
+- Intro cards: `run.notice(type)` when an alien first comes on screen; first ever → `run.intro` (the alien zooms up big,
+  then the world holds still until the player taps the card, clicks Got it or presses Space/Enter/X/Esc, no sooner
+  than `INTRO_MIN` 0.7 s; each card has name, line, a `more` joke and a stat; the stage banner clears); already met → a name tag. Met aliens are saved in `cheatday.met` (the field guide).
   `CD.debug.forget()` clears them for testing.
 - Saved in localStorage only: `cheatday.trophies`, `cheatday.best`, `cheatday.muted`, `cheatday.met`.
 - Short screens (`max-height: 430px`): menus put buttons in a right-hand column; the cheats and trophy lists scroll.

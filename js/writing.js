@@ -22,26 +22,26 @@
     // name (also drawn as a tag in the stroke font, so capitals-safe), line, stat. Shown on the intro card the first
     // time you meet one, and in the field guide.
     enemies: {
-      grunt: { name: "Grunt", line: "Wanted to conquer Earth. Now does it 9 to 5.", stat: "Threat level: clocked in" },
-      badback: { name: "Bad back", line: "Can't turn round. Slept funny in 2019.", stat: "Armour: lumbar support" },
-      burnout: { name: "Burnout", line: "Gives 110%. Then needs a lie-down.", stat: "Fires: in bursts" },
-      replyall: { name: "Reply-all", line: "Hit it once and everyone gets a copy.", stat: "Copies: everyone" },
-      circleback: { name: "Circle back", line: "Flies past. Then circles back. Every time.", stat: "Agenda: unclear" },
-      plusone: { name: "Plus-one", line: "Never seen alone. Lose one and the other gets sad.", stat: "Dietary needs: noted" },
-      helicopter: { name: "Helicopter parent", line: "Hovers. Shields the little ones. Has notes.", stat: "Kids: off limits" },
-      bestman: { name: "Best man", line: "His speech has been going for nine minutes.", stat: "Speech: page 4 of 31" },
-      mortgage: { name: "The Mortgage", line: "25 years. Fixed rate. No escape.", stat: "Remaining balance: yes" }
+      grunt: { name: "Grunt", line: "Wanted to conquer Earth. Now does it 9 to 5.", more: "Still wears the lanyard for a building it left in 2019.", stat: "Threat level: clocked in" },
+      badback: { name: "Bad back", line: "Can't turn round. Slept funny in 2019.", more: "Will tell you about the physio. At length.", stat: "Armour: lumbar support" },
+      burnout: { name: "Burnout", line: "Gives 110%. Then needs a lie-down.", more: "Calendar blocked for \"focus time\". All of it.", stat: "Fires: in bursts" },
+      replyall: { name: "Reply-all", line: "Hit it once and everyone gets a copy.", more: "Every copy says \"please remove me from this list\".", stat: "Copies: everyone" },
+      circleback: { name: "Circle back", line: "Flies past. Then circles back. Every time.", more: "Would like to take this offline.", stat: "Agenda: unclear" },
+      plusone: { name: "Plus-one", line: "Never seen alone. Lose one and the other gets sad.", more: "RSVP'd for two. Brought three.", stat: "Dietary needs: noted" },
+      helicopter: { name: "Helicopter parent", line: "Hovers. Shields the little ones. Has notes.", more: "Has already emailed your manager.", stat: "Kids: off limits" },
+      bestman: { name: "Best man", line: "His speech has been going for nine minutes.", more: "Has not yet reached the part about the couple.", stat: "Speech: page 4 of 31" },
+      mortgage: { name: "The Mortgage", line: "25 years. Fixed rate. No escape.", more: "Overpayments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
     },
     // PROTOTYPE (?flat): the office's aliens as office objects, keyed by the alien they replace.
     flatEnemies: {
-      grunt: { name: "Sticky note", line: "Says CALL BACK. Nobody knows who wrote it.", stat: "Adhesion: fading" },
-      badback: { name: "Filing cabinet", line: "Heavy. Slow. Full of 2009.", stat: "Drawers: one sticks" },
-      burnout: { name: "Stapler", line: "Fires twelve staples, then jams. Every time.", stat: "Staples: never when needed" },
-      replyall: { name: "Printer", line: "Hit it and it prints copies. Of everything.", stat: "Status: paper jam in tray 2" },
-      circleback: { name: "Office chair", line: "Rolls past. Rolls back. Nobody's sitting in it.", stat: "Height: stuck at lowest" }
+      grunt: { name: "Sticky note", line: "Says CALL BACK. Nobody knows who wrote it.", more: "Has been on that monitor since the last reorg.", stat: "Adhesion: fading" },
+      badback: { name: "Filing cabinet", line: "Heavy. Slow. Full of 2009.", more: "The middle drawer has never fully closed.", stat: "Drawers: one sticks" },
+      burnout: { name: "Stapler", line: "Fires twelve staples, then jams. Every time.", more: "Belongs to someone in accounts. They will ask.", stat: "Staples: never when needed" },
+      replyall: { name: "Printer", line: "Hit it and it prints copies. Of everything.", more: "Says it's out of cyan. You're printing in black.", stat: "Status: paper jam in tray 2" },
+      circleback: { name: "Office chair", line: "Rolls past. Rolls back. Nobody's sitting in it.", more: "The lever only goes down.", stat: "Height: stuck at lowest" }
     },
     introKicker: "New arrival",
-    introSkip: "Tap to skip",
+    introGo: "Got it ▶",
 
     // Words drawn in the play area (stroke font, capitals).
     labels: {

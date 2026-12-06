@@ -27,8 +27,9 @@
     BOSS_HP: 1650, BOSS_PHASE2: 0.6, SHIELD_SECS: 14,
     PTS_STAGE: 250000, PTS_BOSS: 1000000, PTS_FULL_PICKUP: 50000,
     BOMB_DMG: 30, BOMB_BOSS_DMG: 80,
-    INTRO_SECS: 2.4,        // the intro card for a new alien (real seconds)
-    INTRO_SLOW: 0.04        // how fast the world runs meanwhile
+    INTRO_SECS: 0.6,        // a new alien's intro: 0.25 s zoom in, (held until dismissed), 0.35 s shrink back
+    INTRO_MIN: 0.7,         // the card can't be dismissed sooner (so bomb-mashing doesn't skip it)
+    INTRO_SLOW: 0.04        // how fast the world runs while it zooms
   });
   const H = T.H;
 
@@ -158,13 +159,15 @@
     else this.startIntro(type, obj);
   };
   R.startIntro = function (type, obj) {
-    this.intro = { type: type, obj: obj, t: 0, dur: T.INTRO_SECS };
+    this.intro = { type: type, obj: obj, t: 0, age: 0, dur: T.INTRO_SECS, hold: true };
     this.emit("meet", { type: type, intro: true });
   };
-  // Skip straight to the shrink at the end of the card.
+  // Dismiss the intro card (tap, click or key): the alien shrinks back and play resumes. True if dismissed.
   R.skipIntro = function () {
     const i = this.intro;
-    if (i && i.t < i.dur - 0.35) i.t = i.dur - 0.35;
+    if (!i || !i.hold || i.age < T.INTRO_MIN) return false;
+    i.hold = false; i.t = Math.max(i.t, i.dur - 0.35);
+    return true;
   };
 
   R.addBullet = function (x, y, a, speed, col, kind, r) {
@@ -200,7 +203,8 @@
   R.update = function (dt, input) {
     dt = Math.min(dt, 0.05);
     if (this.intro) {
-      this.intro.t += dt;
+      this.intro.age += dt;
+      this.intro.t = this.intro.hold ? Math.min(0.25, this.intro.t + dt) : this.intro.t + dt;
       if (this.intro.t >= this.intro.dur) {
         this.intro = null;
         while (this.introQ.length && !this.intro) {
@@ -208,7 +212,7 @@
           if (q.obj === this.boss || this.enemies.indexOf(q.obj) >= 0) this.startIntro(q.type, q.obj);
         }
       }
-      if (this.intro) { dt *= T.INTRO_SLOW; input = { target: null }; }
+      if (this.intro) { dt *= (this.intro.hold && this.intro.t >= 0.25) ? 0 : T.INTRO_SLOW; input = { target: null }; }
     }
     this.time += dt;
     const slow = this.cheats.slow && !this.demo;

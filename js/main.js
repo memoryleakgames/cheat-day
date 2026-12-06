@@ -150,6 +150,13 @@
     const on = !cheats[id];
     if (run && (state === "play" || state === "pause" || state === "continue" || state === "clear" || (state === "cheats" && cheatsReturn !== "title"))) run.setCheat(id, on);
     else cheats[id] = on;
+    // Dead and waiting for Continue? God mode or 99 lives brings you straight back.
+    if (on && (id === "god" || id === "lives") && run && run.state === "continue") {
+      stopCountdown();
+      run.revive();
+      if (state === "continue") show("play");
+      if (state === "cheats" && cheatsReturn === "continue") cheatsReturn = "play";
+    }
     if (on) CD.sound.cheat(); else CD.sound.cheatOff();
     if (id === "slow") CD.sound.slow(on);
     toast((on ? TX.cheatOn : TX.cheatOff) + c.name, "cheat");
@@ -227,7 +234,7 @@
     else if (name === "death") {
       S.death(); S.music(null);
       checkTrophies();
-      setTimeout(function () { if (run && run.state === "continue" && state === "play") showContinue(); }, 1100);
+      deathAt = performance.now();   // the frame loop shows Continue? 1.1 s later, once we're back in play
     } else if (name === "won") {
       S.music(null); S.win();
       announce(TX.announce.won, "", 2800);
@@ -239,12 +246,19 @@
   // ---- A new alien's intro card ----
   function showIntro(type) {
     const e = CD.enemyText(type);
+    clearAnnounce();   // the stage banner would sit on top of the big alien
     $("i-kicker").textContent = TX.introKicker;
     $("i-name").textContent = e.name;
     $("i-line").textContent = e.line;
     $("i-stat").textContent = e.stat;
-    $("i-skip").textContent = touch ? TX.introSkip : TX.introSkip.replace("Tap", "Click or press Enter");
+    $("i-more").textContent = e.more || "";
+    $("i-go").textContent = TX.introGo;
     $("intro").hidden = false;
+    if (!touch) setTimeout(function () { if (!$("intro").hidden) $("i-go").focus({ preventScroll: true }); }, T.INTRO_MIN * 1000);
+  }
+  // Tap, click or key: let the alien shrink back and carry on.
+  function dismissIntro() {
+    if (run && run.skipIntro()) { $("intro").hidden = true; CD.sound.click(); }
   }
 
   // ---- Stage clear card ----
@@ -308,6 +322,7 @@
   }
 
   // ---- Continue ----
+  let deathAt = 0;
   let countT = null, count = 10;
   function showContinue() {
     count = 10;
@@ -476,7 +491,7 @@
     if (MOVE_KEYS[k]) { keys[k.length === 1 ? k.toLowerCase() : k] = true; mouseOn = false; if (state === "play") e.preventDefault(); }
     if (k === "c" || k === "C") { e.preventDefault(); openCheats(); return; }
     if (k === "m" || k === "M") { toggleMute(); return; }
-    if (state === "play" && run && run.intro && (k === " " || k === "Enter" || k === "x" || k === "X")) { run.skipIntro(); e.preventDefault(); return; }
+    if (state === "play" && run && run.intro && (k === " " || k === "Enter" || k === "x" || k === "X" || k === "Escape")) { dismissIntro(); e.preventDefault(); return; }
     if (state === "play") {
       if (k === " " || k === "x" || k === "X") { input.bomb = true; e.preventDefault(); }
       else if (k === "p" || k === "P" || k === "Escape") { pause(); e.preventDefault(); }
@@ -490,7 +505,7 @@
 
   canvas.addEventListener("pointerdown", function (e) {
     CD.sound.unlock();
-    if (state === "play" && run && run.intro) run.skipIntro();
+    if (state === "play" && run && run.intro) { dismissIntro(); return; }
     if (e.pointerType === "mouse") { mouseOn = true; setTarget(e); return; }
     if (dragId === null) { dragId = e.pointerId; dragX = e.clientX; dragY = e.clientY; }
   });
@@ -539,9 +554,12 @@
     const dt = Math.min(0.05, (t - last) / 1000 || 0);
     last = t;
     const inp = readInput();
-    if (state === "play" && run) { run.update(dt, inp); hud(); }
+    if (state === "play" && run) {
+      run.update(dt, inp); hud();
+      if (run.state === "continue" && performance.now() - deathAt > 1100) showContinue();
+    }
     else if ((state === "continue" || state === "clear") && run) run.update(dt, {});
-    if (!$("intro").hidden && !(run && run.intro)) $("intro").hidden = true;
+    if (!$("intro").hidden && !(run && run.intro && run.intro.hold)) $("intro").hidden = true;
     const showDemo = !run || state === "title" || state === "results" || state === "trophies";
     if (showDemo && demo) {
       demo.update(dt, {});
@@ -561,6 +579,7 @@
     CD.sound.click();
     if ($("trophies-back").dataset.back === "results" && lastResult) show("results"); else showTitle();
   });
+  $("intro").addEventListener("click", function (e) { e.stopPropagation(); dismissIntro(); });
   $("field-btn").addEventListener("click", function () { CD.sound.click(); showField("title"); });
   $("field-back").addEventListener("click", function () { CD.sound.click(); showTitle(); });
   $("next-btn").addEventListener("click", nextStage);
