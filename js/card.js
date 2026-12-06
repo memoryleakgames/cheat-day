@@ -47,8 +47,9 @@
     run.shots = [];
     for (let i = 0; i < 6; i++) run.shots.push({ x: run.player.x + 30 + i * 46, y: run.player.y, vx: 640, vy: 0, r: 2.6 });
     CD.render(cv.getContext("2d"), run, h / CD.TUNING.H);
-    // Scanlines, as on screen.
+    // Scanlines, as on screen (neon look only).
     const ctx = cv.getContext("2d");
+    if (CD.FLAT) return cv;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = "rgba(0,0,0,0.22)";
     const step = Math.max(3, Math.round(h / 200));
@@ -68,7 +69,7 @@
   CD.drawShare = function (cv, info) {
     const ctx = cv.getContext("2d"), W = 1080, H = 1080;
     cv.width = W; cv.height = H;
-    ctx.fillStyle = "#05060A"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = CD.FLAT ? C.slate : "#05060A"; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(CD.sceneCanvas(W, 470, 8), 0, 0);
     cheatsButton(ctx, W / 2, 30, 34);
     box(ctx, 60, 430, 960, 590, C.paper, 14);

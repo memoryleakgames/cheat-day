@@ -24,9 +24,13 @@ Full doc (first version): https://claude.ai/artifact/KXiXPYiqvwfJCWqWmbxopF
 - **Cheats (8):** god mode, 99 lives, bullet time, tiny ship, giant shots, all power-ups, big-head mode, Do Not Disturb.
   Menu behind an always-visible flashing button; each shows a magazine-style code that can also be typed.
 - **Full credit:** same score, deadpan announcer, 16 trophies that reward cheating, a score asterisk.
-- **Look:** play area is neon vector lines on black with scanlines and a dim two-layer world per stage (night city and
-  motorway; space-station office; marquees, fairy lights and a dance floor; orbit over the suburbs). Menus, buttons and the
-  intro card are the studio frame. Power-ups are coffee.
+- **Look (flat, the default since 5 Dec 2026):** each stage is a muted plan view seen from above (a high street, an
+  office floor, a wedding reception, a suburb), and the aliens become opaque flat-icon objects from that setting with a
+  thin ink outline: traffic cones, a bus, e-scooters; sticky notes, a filing cabinet, a stapler, a printer, an office
+  chair; place cards, a bouquet, champagne flutes, a wedding cake guarding its slices, the best man's microphone; the
+  boss is the house. Bullets match what fired them (staples, tickets, confetti, bills, hold music). Same behaviours as
+  the aliens. The first neon look (vector lines on black, scanlines) stays behind `?neon`. Menus, buttons and the intro
+  card are the studio frame. Power-ups are coffee.
 - **Controls:** thumb drag (relative), bomb and cheats buttons; arrows/WASD, Space/X, C, P/Esc, M, mouse. Landscape only.
 - **Share:** text with score*, cheat emoji and link; 1080x1080 card; fixed 1200x630 link preview.
 - **Sound:** Web Audio: lasers, music loops, hold music. **Analytics:** page views only.

@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<!-- Cheat Day home-screen icons: the neon ship with a halo (god mode) on the void. ?s=size, &bg=0 for transparent.
-     Rendered by tools/make_images.py. -->
+<!-- Cheat Day home-screen icons: the flat ship with a god-mode halo on the muted office floor colour.
+     ?s=size, &bg=0 for transparent. Rendered by tools/make_images.py. -->
 <html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
 <body><canvas id="c"></canvas>
 <script src="../js/vector.js"></script>
 <script src="../js/sprites.js"></script>
+<script src="../js/flat.js"></script>
 <script>
   const q = new URLSearchParams(location.search), s = +(q.get("s") || 512), bg = q.get("bg") !== "0";
   const cv = document.getElementById("c"); cv.width = cv.height = s;
-  const ctx = cv.getContext("2d"), u = s / 32;
-  if (bg) { ctx.fillStyle = "#05060A"; ctx.fillRect(0, 0, s, s); }
+  const ctx = cv.getContext("2d"), u = s / 32, F = CD.FLATCOL;
+  if (bg) { ctx.fillStyle = "#CBD1D6"; ctx.fillRect(0, 0, s, s); }
   ctx.lineCap = ctx.lineJoin = "round";
   const small = s <= 32;
   Math.random = function () { return 0.6; }; // steady engine flames
-  CD.drawShip(ctx, 16 * u, 19.5 * u, 10 * u, { lw: (small ? 2 : 1.3) * u });
-  ctx.beginPath(); ctx.ellipse(14 * u, 5.8 * u, 6 * u, 1.8 * u, 0, 0, Math.PI * 2); CD.glow(ctx, CD.COL.sunny, (small ? 1.8 : 1.1) * u);
-  if (!small) {
-    [[27, 9], [28.5, 25], [24, 28.5]].forEach(function (p) { ctx.beginPath(); CD.circlePath(ctx, p[0] * u, p[1] * u, 1.3 * u); CD.glow(ctx, CD.COL.coral, 0.6 * u); }); }
+  const ink = function (w) { ctx.strokeStyle = F.ink; ctx.lineWidth = w * 2; ctx.stroke(); ctx.strokeStyle = F.sunny; ctx.lineWidth = w; ctx.stroke(); };
+  ctx.beginPath(); ctx.ellipse(15 * u, 7 * u, 5.5 * u, 1.8 * u, 0, 0, Math.PI * 2); ink((small ? 1.6 : 1) * u);
+  CD.drawFlatShip(ctx, 16.5 * u, 19.5 * u, 9.6 * u, { lw: (small ? 1.4 : 0.7) * u });
+  if (!small) [[27, 9, F.coral], [28.5, 25, F.sunny], [24, 28.5, F.sky]].forEach(function (p) {
+    ctx.beginPath(); ctx.arc(p[0] * u, p[1] * u, 1.3 * u, 0, Math.PI * 2); ctx.fillStyle = p[2]; ctx.fill();
+    ctx.strokeStyle = F.ink; ctx.lineWidth = 0.5 * u; ctx.stroke(); });
 </script></body></html>

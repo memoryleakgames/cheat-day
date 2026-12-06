@@ -10,11 +10,12 @@ Writing review doc (all player-facing copy, from writing.js, 5 Dec 2026): https:
 A sideways bullet-hell shooter where the aliens from the arcade game you never beat as a kid grew up too (Grunts with
 lanyards, Burnouts, Reply-alls, Helicopter parents...; boss: The Mortgage). Theme revised after the owner's first
 playtest (5 Dec 2026): the joke is in how the aliens look and behave, not in text on them. Brutally hard without cheats (1 life, the whole ship is the hitbox); a big flashing CHEATS button
-makes it a cakewalk with full points and trophies. Play area: neon vector lines on black (its own world); menus, HUD
-chips and buttons: the studio frame.
+makes it a cakewalk with full points and trophies. Play area (since 5 Dec 2026): the flat look, a muted plan view per
+stage with opaque flat-icon objects from that setting standing in for the aliens; the first neon look (vector lines on
+black) stays behind `?neon`. Menus, HUD chips and buttons: the studio frame.
 
 ## Layout
-Classic scripts sharing `window.CD`; load order writing, audio, vector, sprites, game, stages, card, main.
+Classic scripts sharing `window.CD`; load order writing, audio, vector, sprites, flat, game, stages, card, main.
 - `js/writing.js` – ALL player-facing writing: screen copy, stage names, the aliens (name, line, stat: intro cards and
   field guide), play-area labels (stroke font: capitals, digits, `. , ! ? ' - + : / @ $ % *` only), announcer lines,
   stage clear card, continue lines, results lines, the 8 cheats (name, code, desc, emoji), 16 trophies, share text.
@@ -22,13 +23,13 @@ Classic scripts sharing `window.CD`; load order writing, audio, vector, sprites,
   stroke font (`CD.textPath`), big-head faces.
 - `js/sprites.js` – `CD.drawSprite(ctx, type, x, y, r, o)`: each alien is a body (own colour) plus one grown-up prop
   (second colour), facing left; `CD.drawShip` (the player's fighter, wings tilt with `bank`), `CD.drawCoffee` (power-up).
-- `js/flat.js` – PROTOTYPE (5 Dec 2026), only with `?flat` in the address: muted plan-view floor drawn once and
+- `js/flat.js` – the default look (`CD.FLAT`, off with `?neon`): muted plan-view floor drawn once and
   scrolled slowly, opaque flat-icon sprites with a thin ink outline, bullets styled to what fired them. Every stage
   has a floor plan (high street, office, wedding reception, suburb) and turns its aliens into that setting's objects,
   stage by stage (`CD.FLAT_MAP`, `CD.flatId(stage, type)`): cones, bus, e-scooters; sticky notes, filing cabinet,
   stapler, printer, office chair; place cards, bouquet, champagne flutes, wedding cake with slices, microphone; the
-  boss is the house. Writing in `TEXT.flatEnemies` keyed by flat id; met objects in `cheatday.met-flat`. The owner
-  loves the look (5 Dec 2026); next step is making it the default.
+  boss is the house. Writing in `TEXT.flatEnemies` keyed by flat id; met objects in `cheatday.met-flat` (the field
+  guide lists `CD.FLAT_IDS`). `vector.js`/`sprites.js` and the neon branches in game.js are the `?neon` look.
 - `js/game.js` – the rules engine and renderer, no DOM: `CD.TUNING` (all numbers), `CD.ENEMY`, `new CD.Run({cheats,
   onEvent})`, `start(stage)`, `update(dt, input)`, `setCheat`, `bomb`, `continueStage`, `CD.render(ctx, run, scale)`.
   The world is 360 units tall; `run.W` follows the screen shape.

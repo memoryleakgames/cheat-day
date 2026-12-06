@@ -1,4 +1,4 @@
-/* Cheat Day – PROTOTYPE flat look (on with ?flat in the address). Muted plan-view floor that scrolls slowly;
+/* Cheat Day – the flat look (the default since 5 Dec 2026; ?neon in the address brings back the old neon look). Muted plan-view floor that scrolls slowly;
    opaque flat-icon sprites with a thin dark outline; bullets styled to whatever fired them.
    Each stage turns its aliens into objects from that setting (same behaviours), see CD.FLAT_MAP:
    the commute: traffic cones, a bus, e-scooters (burst, then the battery dies);
@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   const CD = (window.CD = window.CD || {});
-  CD.FLAT = /[?&]flat\b/.test(location.search);
+  CD.FLAT = !/[?&]neon\b/.test(location.search);
 
   const INK = "#1E2328";
   const F = CD.FLATCOL = {

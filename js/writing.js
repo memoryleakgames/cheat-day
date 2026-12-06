@@ -32,7 +32,7 @@
       bestman: { name: "Best man", line: "His speech has been going for nine minutes.", more: "Has not yet reached the part about the couple.", stat: "Speech: page 4 of 31" },
       mortgage: { name: "The Mortgage", line: "25 years. Fixed rate. No escape.", more: "Overpayments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
     },
-    // PROTOTYPE (?flat): each stage's aliens as objects from that setting, keyed by flat id (CD.FLAT_MAP in flat.js).
+    // The flat look (default): each stage's aliens as objects from that setting, keyed by flat id (CD.FLAT_MAP in flat.js).
     flatEnemies: {
       cone: { name: "Traffic cone", line: "Roadworks. Since March. Nobody has seen a worker.", more: "One always ends up on a statue by Sunday.", stat: "Lanes closed: all of them" },
       bus: { name: "Bus", line: "Big. Slow. Wasn't on the timetable.", more: "Three of them turn up at once. Then none for an hour.", stat: "Next bus: 4 min (for 20 min)" },
@@ -153,7 +153,7 @@
     }
   };
 
-  // The intro-card / name-tag text for an enemy type (the flat prototype swaps in its office objects).
+  // The intro-card / name-tag text for an enemy type (the flat look swaps in its objects).
   CD.enemyText = function (id) {
     return (CD.FLAT && CD.TEXT.flatEnemies[id]) || CD.TEXT.enemies[id];
   };
