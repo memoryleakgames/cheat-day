@@ -1,6 +1,6 @@
 # Cheat Day: design (approved by the owner, 5 Dec 2026; revised 5 Dec 2026 after the first playtest)
 
-Full doc (first version): https://claude.ai/artifact/KXiXPYiqvwfJCWqWmbxopF
+Full doc (kept up to date): https://claude.ai/artifact/KXiXPYiqvwfJCWqWmbxopF
 
 - **Pitch:** the impossible shooter you never beat as a kid, finally, on your lunch break. **The aliens grew up too:**
   the invaders from that arcade game are now in their late 30s, like you. It looks brutally hard because it is; a huge
@@ -14,8 +14,9 @@ Full doc (first version): https://claude.ai/artifact/KXiXPYiqvwfJCWqWmbxopF
   then rests with Zs), Reply-all (splits into copies), Circle back (flies past, loops round, leaves), Plus-ones (pairs;
   lose one and the other slows and stops firing), Helicopter parent (kids circle it, shielded until it goes), Best man
   (long spiral "speech"). Boss: The Mortgage, a flying house.
-- **Intro cards:** the first time you ever meet an alien, the world drops to slow motion, the alien zooms up big with a
-  card (name, one line, a fake stat), then shrinks into place. About 2.4 s, tap to skip, once per device (saved).
+- **Intro cards:** the first time you ever meet an enemy, it zooms up big beside a card (name, one line, an extra joke,
+  a fake stat) and the game holds still until you tap Got it (no sooner than 0.7 s); then it shrinks into place. Once
+  per device (saved).
   Already met: a small name tag over it instead. Everyone met goes in the **Field guide** (title screen).
 - **Run:** The commute, The office, Wedding season (about 90 s each), then The Mortgage (3 phases: "25 years remaining",
   "Variable rate. Please hold." shield with hold music, "Final payment"). About 5 minutes. A stage clear card between
