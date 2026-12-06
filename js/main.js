@@ -54,7 +54,7 @@
   function newDemo() {
     demo = new CD.Run({ demo: true });
     demo.W = worldW;
-    demo.start(CD.FLAT ? 1 : Math.floor(Math.random() * 3));
+    demo.start(Math.floor(Math.random() * 3));
     demo.age = 0;
   }
 
@@ -96,7 +96,7 @@
     run.W = worldW;
     runTrophies = [];
     show("play");
-    run.start(CD.FLAT ? 1 : 0);   // the flat prototype only has The office so far
+    run.start(0);
   }
 
   function pause() {
@@ -288,15 +288,16 @@
   }
 
   // ---- Field guide ----
+  function fieldIds() { return CD.FLAT ? CD.FLAT_IDS : Object.keys(TX.enemies); }
   function showField(back) {
     $("field-back").dataset.back = back;
     $("f-title").textContent = TX.fieldTitle;
-    $("f-dek").textContent = TX.fieldDek;
-    const list = $("field-list"), ids = Object.keys(TX.enemies);
+    $("f-dek").textContent = CD.FLAT ? TX.fieldDekFlat : TX.fieldDek;
+    const list = $("field-list"), ids = fieldIds();
     list.textContent = "";
     let n = 0;
     ids.forEach(function (id) {
-      const e = TX.enemies[id], got = !!met[id];
+      const e = CD.enemyText(id), got = !!met[id];
       if (got) n++;
       const li = document.createElement("li");
       if (got) li.className = "got";
@@ -310,11 +311,15 @@
       if (got) st.textContent = e.stat; else st.remove();
       list.appendChild(li);
       const c = cv.getContext("2d");
-      c.fillStyle = CD.COL.bg; c.fillRect(0, 0, 128, 128);
+      c.fillStyle = CD.FLAT ? "#D2D6D9" : CD.COL.bg; c.fillRect(0, 0, 128, 128);
       c.lineCap = "round"; c.lineJoin = "round";
-      const r = id === "mortgage" ? 46 : 40;
-      c.translate(64, id === "mortgage" ? 70 : 68);
-      if (got) CD.drawSprite(c, id, 0, 0, r, { t: 1.3, lw: 3 });
+      const boss = id === "mortgage" || id === "house", r = boss ? 46 : 40;
+      c.translate(64, boss ? 70 : 68);
+      if (CD.FLAT) {
+        if (!got) c.globalAlpha = 0.25;
+        CD.drawFlatSprite(c, id, 0, 0, r, { t: 1.3, lw: 2.6 });
+        c.globalAlpha = 1;
+      } else if (got) CD.drawSprite(c, id, 0, 0, r, { t: 1.3, lw: 3 });
       else { c.globalAlpha = 0.35; CD.drawSprite(c, id, 0, 0, r, { t: 1.3, lw: 3, col: "#4C5966" }); c.globalAlpha = 1; }
     });
     $("f-count").textContent = n + "/" + ids.length;
@@ -348,7 +353,7 @@
       construct: won && f.btWhole, maincharacter: f.mainCharacter, dnd: f.dndClear, tiny: won && f.wonTiny,
       declined: r.bombsUsed >= 10, nevergaveup: r.continues >= 10, unknown: f.unknown, showingoff: f.cleanStage0,
       expired: won && f.bossTime > 0 && f.bossTime < 60, fullsignal: f.fullSignal,
-      fieldguide: Object.keys(TX.enemies).every(function (id) { return met[id]; })
+      fieldguide: fieldIds().every(function (id) { return met[id]; })
     };
   }
   function unlockTrophy(id) {

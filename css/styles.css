@@ -25,8 +25,8 @@ button { font: inherit; color: inherit; }
   background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.22) 3px);
 }
 
-/* PROTOTYPE flat look (?flat): no CRT scanlines, and the field guide (aliens only) is hidden. */
-body.flat .scanlines, body.flat #field-btn { display: none; }
+/* PROTOTYPE flat look (?flat): no CRT scanlines. */
+body.flat .scanlines { display: none; }
 
 /* ---- Frame: HUD ---- */
 .hud {

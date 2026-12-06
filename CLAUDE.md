@@ -23,9 +23,12 @@ Classic scripts sharing `window.CD`; load order writing, audio, vector, sprites,
 - `js/sprites.js` – `CD.drawSprite(ctx, type, x, y, r, o)`: each alien is a body (own colour) plus one grown-up prop
   (second colour), facing left; `CD.drawShip` (the player's fighter, wings tilt with `bank`), `CD.drawCoffee` (power-up).
 - `js/flat.js` – PROTOTYPE (5 Dec 2026), only with `?flat` in the address: muted plan-view floor drawn once and
-  scrolled slowly, opaque flat-icon sprites with a thin ink outline, bullets styled to what fired them. Only The office
-  is drawn (its aliens become a sticky note, filing cabinet, stapler, printer and office chair; writing in
-  `TEXT.flatEnemies`); `?flat` starts at The office. Owner to decide whether the whole game moves to this look.
+  scrolled slowly, opaque flat-icon sprites with a thin ink outline, bullets styled to what fired them. Every stage
+  has a floor plan (high street, office, wedding reception, suburb) and turns its aliens into that setting's objects,
+  stage by stage (`CD.FLAT_MAP`, `CD.flatId(stage, type)`): cones, bus, e-scooters; sticky notes, filing cabinet,
+  stapler, printer, office chair; place cards, bouquet, champagne flutes, wedding cake with slices, microphone; the
+  boss is the house. Writing in `TEXT.flatEnemies` keyed by flat id; met objects in `cheatday.met-flat`. The owner
+  loves the look (5 Dec 2026); next step is making it the default.
 - `js/game.js` – the rules engine and renderer, no DOM: `CD.TUNING` (all numbers), `CD.ENEMY`, `new CD.Run({cheats,
   onEvent})`, `start(stage)`, `update(dt, input)`, `setCheat`, `bomb`, `continueStage`, `CD.render(ctx, run, scale)`.
   The world is 360 units tall; `run.W` follows the screen shape.

@@ -1,8 +1,10 @@
 /* Cheat Day – PROTOTYPE flat look (on with ?flat in the address). Muted plan-view floor that scrolls slowly;
    opaque flat-icon sprites with a thin dark outline; bullets styled to whatever fired them.
-   Only The office is drawn so far; its aliens become office objects (same behaviours):
-   Grunt → sticky note, Bad back → filing cabinet, Burnout → stapler (bursts, then jams), Reply-all → printer
-   (its copies are sheets of paper), Circle back → office chair. */
+   Each stage turns its aliens into objects from that setting (same behaviours), see CD.FLAT_MAP:
+   the commute: traffic cones, a bus, e-scooters (burst, then the battery dies);
+   the office: sticky notes, filing cabinet, stapler (jams), printer (prints sheets), office chair;
+   wedding season: place cards, bouquet (circles back), champagne flutes (pairs; one goes flat), wedding cake guarding
+   its slices, the best man's microphone; the boss: the house itself. */
 (function () {
   "use strict";
   const CD = (window.CD = window.CD || {});
@@ -11,11 +13,25 @@
   const INK = "#1E2328";
   const F = CD.FLATCOL = {
     ink: INK, white: "#FBFAF6", paper: "#F4F1EA", sunny: "#FFC845", sunnyD: "#E0A22C", coral: "#FF6B57", coralD: "#D9493A",
-    sky: "#3DA5F4", skyD: "#2478C2", grape: "#7A5CFF", grapeD: "#5A3FD6", glow: "#80FF84", steel: "#59626C", steelL: "#9AA4AE"
+    sky: "#3DA5F4", skyD: "#2478C2", grape: "#7A5CFF", grapeD: "#5A3FD6", glow: "#80FF84", steel: "#59626C", steelL: "#9AA4AE",
+    pink: "#FF9F8F", leaf: "#3FB65A", leafD: "#2C8C43"
   };
 
-  // Which flat object each alien type becomes.
-  CD.FLAT_MAP = { grunt: "sticky", badback: "cabinet", burnout: "stapler", replyall: "printer", copy: "sheet", circleback: "chair" };
+  // Which flat object each alien type becomes, stage by stage (old faces turn into the new setting's objects).
+  CD.FLAT_MAP = {
+    commute: { grunt: "cone", badback: "bus", burnout: "scooter" },
+    office: { grunt: "sticky", badback: "cabinet", burnout: "stapler", replyall: "printer", copy: "sheet", circleback: "chair" },
+    wedding: { grunt: "placecard", circleback: "bouquet", plusone: "flute", helicopter: "cake", kid: "slice", bestman: "mic" },
+    boss: { mortgage: "house" }
+  };
+  // The order the field guide lists them in.
+  CD.FLAT_IDS = ["cone", "bus", "scooter", "sticky", "printer", "chair", "stapler", "cabinet",
+    "flute", "cake", "placecard", "mic", "bouquet", "house"];
+  CD.flatId = function (stage, type) {
+    if (!type) return type;
+    const m = CD.FLAT_MAP[stage];
+    return (m && m[type]) || type;
+  };
 
   function rr(ctx, x, y, w, h, r) {
     ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -87,12 +103,148 @@
         shape(ctx, i === 1 ? F.grapeD : F.grape, lw, function () { ctx.rect(-w * 0.82 + dx, y, w * 1.64, h * 0.5); });
         shape(ctx, F.steelL, lw * 0.8, function () { ctx.rect(-w * 0.28 + dx, y + h * 0.18, w * 0.56, h * 0.12); });
       }
+    },
+
+    // ---- The commute ----
+    cone: function (ctx, r, o, lw) {
+      ctx.rotate(Math.sin(o.t * 3) * 0.06);
+      const hw = function (y) { return r * (0.12 + (y + 0.9) / 1.45 * 0.43); }; // half-width at height y (in r)
+      const band = function (a, b) { return function () { ctx.moveTo(-hw(a), a * r); ctx.lineTo(hw(a), a * r); ctx.lineTo(hw(b), b * r); ctx.lineTo(-hw(b), b * r); ctx.closePath(); }; };
+      shape(ctx, F.coralD, lw, function () { rr(ctx, -r * 0.85, r * 0.55, r * 1.7, r * 0.3, r * 0.06); });
+      shape(ctx, F.coral, lw, band(-0.9, 0.55));
+      shape(ctx, F.white, lw * 0.8, band(-0.42, -0.2));
+      shape(ctx, F.white, lw * 0.8, band(0.05, 0.27));
+    },
+    bus: function (ctx, r, o, lw) {
+      const w = r * 1.1, h = r * 0.62;
+      ctx.translate(0, Math.sin(o.t * 5) * r * 0.02);
+      shape(ctx, F.sunny, lw, function () { rr(ctx, -w, -h, w * 2, h * 1.65, r * 0.14); });
+      shape(ctx, F.coral, lw * 0.8, function () { ctx.rect(-w, h * 0.12, w * 2, h * 0.2); });
+      shape(ctx, F.sky, lw * 0.9, function () { rr(ctx, -w * 0.97, -h * 0.78, w * 0.3, h * 0.72, r * 0.06); }); // windscreen
+      for (let i = 0; i < 4; i++) shape(ctx, F.sky, lw * 0.8, function () { ctx.rect(-w * 0.55 + i * w * 0.39, -h * 0.75, w * 0.3, h * 0.48); });
+      shape(ctx, F.white, lw * 0.7, function () { ctx.rect(-w * 0.62, -h * 0.98, w * 0.5, h * 0.16); }); // destination sign
+      [-0.58, 0.6].forEach(function (k) {
+        shape(ctx, F.steel, lw, function () { ctx.arc(k * w, h * 0.66, r * 0.21, 0, Math.PI * 2); });
+        shape(ctx, F.steelL, lw * 0.7, function () { ctx.arc(k * w, h * 0.66, r * 0.08, 0, Math.PI * 2); });
+      });
+    },
+    scooter: function (ctx, r, o, lw) {
+      ctx.rotate(o.resting ? 0.12 : -0.06);
+      const bar = function (pts, w, col) {
+        ctx.beginPath(); ctx.moveTo(pts[0] * r, pts[1] * r); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i] * r, pts[i + 1] * r);
+        ctx.lineCap = "round"; ctx.strokeStyle = INK; ctx.lineWidth = w + lw * 2; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+      };
+      bar([-0.55, 0.6, -0.4, -0.75], r * 0.13, F.sky);            // stem
+      bar([-0.62, -0.75, -0.18, -0.75], r * 0.11, F.steel);       // handlebar
+      shape(ctx, F.sky, lw, function () { rr(ctx, -0.6 * r, 0.42 * r, 1.3 * r, 0.2 * r, 0.08 * r); }); // deck
+      [-0.62, 0.68].forEach(function (k) { shape(ctx, F.steel, lw, function () { ctx.arc(k * r, 0.66 * r, 0.2 * r, 0, Math.PI * 2); }); });
+      // Battery: full while it zooms, one red bar once it's flat.
+      shape(ctx, F.white, lw * 0.8, function () { ctx.rect(-0.05 * r, 0.05 * r, 0.6 * r, 0.26 * r); });
+      shape(ctx, F.ink, lw * 0.5, function () { ctx.rect(0.55 * r, 0.12 * r, 0.06 * r, 0.12 * r); });
+      if (o.resting) shape(ctx, F.coral, lw * 0.5, function () { ctx.rect(0.0, 0.1 * r, 0.1 * r, 0.16 * r); });
+      else for (let i = 0; i < 3; i++) shape(ctx, F.glow, lw * 0.5, function () { ctx.rect((0.0 + i * 0.17) * r, 0.1 * r, 0.13 * r, 0.16 * r); });
+    },
+
+    // ---- Wedding season ----
+    placecard: function (ctx, r, o, lw) {
+      ctx.rotate(Math.sin(o.t * 2.4) * 0.1);
+      shape(ctx, F.paper, lw, function () { ctx.moveTo(-r * 0.85, -r * 0.62); ctx.lineTo(r * 0.85, -r * 0.62); ctx.lineTo(r * 0.95, -r * 0.42); ctx.lineTo(-r * 0.95, -r * 0.42); ctx.closePath(); });
+      shape(ctx, F.white, lw, function () { ctx.moveTo(-r * 0.95, -r * 0.42); ctx.lineTo(r * 0.95, -r * 0.42); ctx.lineTo(r * 0.85, r * 0.6); ctx.lineTo(-r * 0.85, r * 0.6); ctx.closePath(); });
+      ctx.beginPath(); ctx.moveTo(-r * 0.5, r * 0.08); ctx.lineTo(r * 0.5, r * 0.08); ctx.moveTo(-r * 0.3, r * 0.32); ctx.lineTo(r * 0.3, r * 0.32);
+      ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.8; ctx.stroke();
+      shape(ctx, F.coral, lw * 0.7, function () { // a little heart
+        const hx = 0, hy = -r * 0.2, s = r * 0.13;
+        ctx.moveTo(hx, hy + s); ctx.bezierCurveTo(hx - s * 2, hy - s * 0.4, hx - s * 0.6, hy - s * 1.6, hx, hy - s * 0.5);
+        ctx.bezierCurveTo(hx + s * 0.6, hy - s * 1.6, hx + s * 2, hy - s * 0.4, hx, hy + s);
+      });
+    },
+    bouquet: function (ctx, r, o, lw) {
+      ctx.rotate(-0.5 + Math.sin(o.t * 4) * 0.25);
+      ctx.beginPath(); for (let i = -1; i <= 1; i++) { ctx.moveTo(i * r * 0.12, -r * 0.1); ctx.lineTo(i * r * 0.2, r * 0.9); }
+      ctx.lineCap = "round"; ctx.strokeStyle = INK; ctx.lineWidth = lw * 3; ctx.stroke(); ctx.strokeStyle = F.leaf; ctx.lineWidth = lw * 1.4; ctx.stroke();
+      shape(ctx, F.leafD, lw, function () { ctx.ellipse(-r * 0.55, -r * 0.2, r * 0.32, r * 0.14, -0.6, 0, Math.PI * 2); });
+      shape(ctx, F.leafD, lw, function () { ctx.ellipse(r * 0.55, -r * 0.2, r * 0.32, r * 0.14, 0.6, 0, Math.PI * 2); });
+      const fl = [[-0.38, -0.45, F.coral], [0.38, -0.45, F.sunny], [0, -0.75, F.pink], [-0.15, -0.3, F.white], [0.2, -0.25, F.coral], [0, -0.48, F.grape]];
+      fl.forEach(function (f) { shape(ctx, f[2], lw, function () { ctx.arc(f[0] * r, f[1] * r, r * 0.24, 0, Math.PI * 2); }); });
+      shape(ctx, F.white, lw, function () { ctx.moveTo(-r * 0.3, r * 0.3); ctx.lineTo(r * 0.3, r * 0.3); ctx.lineTo(r * 0.2, r * 0.5); ctx.lineTo(-r * 0.2, r * 0.5); ctx.closePath(); }); // ribbon
+    },
+    flute: function (ctx, r, o, lw) {
+      if (o.sad) ctx.rotate(-0.9); else ctx.rotate(Math.sin(o.t * 3) * 0.08);
+      const lvl = o.sad ? 0.1 : -0.5;   // the sad one has gone flat
+      shape(ctx, F.white, lw, function () { ctx.moveTo(-r * 0.36, -r * 0.95); ctx.lineTo(r * 0.36, -r * 0.95); ctx.lineTo(r * 0.2, r * 0.25); ctx.lineTo(-r * 0.2, r * 0.25); ctx.closePath(); });
+      const hw = function (y) { return r * (0.36 - (y + 0.95) / 1.2 * 0.16); };
+      shape(ctx, F.sunny, lw * 0.7, function () { ctx.moveTo(-hw(lvl), lvl * r); ctx.lineTo(hw(lvl), lvl * r); ctx.lineTo(r * 0.2, r * 0.25); ctx.lineTo(-r * 0.2, r * 0.25); ctx.closePath(); });
+      if (!o.sad) for (let i = 0; i < 2; i++) shape(ctx, F.white, lw * 0.5, function () { ctx.arc((i ? 0.08 : -0.06) * r, (-0.1 - ((o.t * 0.6 + i * 0.5) % 0.35)) * r, r * 0.06, 0, Math.PI * 2); });
+      ctx.beginPath(); ctx.moveTo(0, r * 0.25); ctx.lineTo(0, r * 0.8); ctx.strokeStyle = INK; ctx.lineWidth = lw * 2; ctx.stroke();
+      shape(ctx, F.white, lw, function () { ctx.ellipse(0, r * 0.84, r * 0.36, r * 0.1, 0, 0, Math.PI * 2); });
+    },
+    cake: function (ctx, r, o, lw) {
+      ctx.translate(0, Math.sin(o.t * 2) * r * 0.04);
+      shape(ctx, F.steelL, lw, function () { ctx.ellipse(0, r * 0.82, r * 1.0, r * 0.14, 0, 0, Math.PI * 2); });
+      const tiers = [[0.9, 0.38, 0.82], [0.64, 0.34, 0.44], [0.4, 0.3, 0.1]];
+      tiers.forEach(function (t) {
+        shape(ctx, F.white, lw, function () { ctx.rect(-t[0] * r, (t[2] - t[1]) * r, t[0] * 2 * r, t[1] * r); });
+        shape(ctx, F.pink, lw * 0.7, function () { // icing drips along the top
+          const x0 = -t[0] * r, x1 = t[0] * r, y0 = (t[2] - t[1]) * r, n = Math.max(3, Math.round(t[0] * 6));
+          ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + r * 0.08);
+          for (let i = n; i > 0; i--) { const xb = x0 + (x1 - x0) * (i - 0.5) / n; ctx.quadraticCurveTo(xb, y0 + r * (i % 2 ? 0.2 : 0.14), x0 + (x1 - x0) * (i - 1) / n, y0 + r * 0.08); }
+          ctx.closePath();
+        });
+      });
+      shape(ctx, F.sunny, lw * 0.8, function () { // topper: a star
+        for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = (i % 2 ? 0.1 : 0.22) * r; ctx.lineTo(Math.cos(a) * rad, -0.42 * r + Math.sin(a) * rad); }
+        ctx.closePath();
+      });
+    },
+    slice: function (ctx, r, o, lw) {
+      ctx.rotate(Math.sin(o.t * 4) * 0.18);
+      shape(ctx, F.sunny, lw, function () { ctx.moveTo(-r * 0.95, r * 0.6); ctx.lineTo(r * 0.8, r * 0.6); ctx.lineTo(r * 0.8, -r * 0.55); ctx.closePath(); });
+      ctx.beginPath(); ctx.moveTo(-r * 0.15, r * 0.12); ctx.lineTo(r * 0.8, r * 0.12); ctx.strokeStyle = F.coral; ctx.lineWidth = lw * 2; ctx.stroke(); // jam
+      shape(ctx, F.white, lw, function () { ctx.moveTo(-r * 1.05, r * 0.55); ctx.lineTo(r * 0.8, -r * 0.65); ctx.lineTo(r * 0.95, -r * 0.42); ctx.lineTo(-r * 0.85, r * 0.68); ctx.closePath(); }); // icing
+      shape(ctx, F.coral, lw, function () { ctx.arc(r * 0.62, -r * 0.72, r * 0.24, 0, Math.PI * 2); }); // strawberry
+      shape(ctx, F.leaf, lw * 0.7, function () { ctx.ellipse(r * 0.7, -r * 0.95, r * 0.14, r * 0.07, -0.4, 0, Math.PI * 2); });
+    },
+    mic: function (ctx, r, o, lw) {
+      ctx.rotate(Math.sin(o.t * 1.5) * 0.05);
+      ctx.beginPath(); ctx.moveTo(0, r * 0.85); ctx.lineTo(0, -r * 0.05); ctx.lineCap = "round";
+      ctx.strokeStyle = INK; ctx.lineWidth = lw * 4; ctx.stroke(); ctx.strokeStyle = F.steel; ctx.lineWidth = lw * 2; ctx.stroke();
+      shape(ctx, F.steel, lw, function () { ctx.ellipse(0, r * 0.88, r * 0.42, r * 0.1, 0, 0, Math.PI * 2); });
+      ctx.save(); ctx.translate(0, -r * 0.05); ctx.rotate(-0.5);
+      shape(ctx, F.grape, lw, function () { rr(ctx, -r * 0.1, -r * 0.55, r * 0.2, r * 0.6, r * 0.06); });       // handle
+      shape(ctx, F.steelL, lw, function () { ctx.arc(0, -r * 0.7, r * 0.24, 0, Math.PI * 2); });              // mesh head
+      ctx.beginPath(); ctx.moveTo(-r * 0.2, -r * 0.7); ctx.lineTo(r * 0.2, -r * 0.7); ctx.moveTo(0, -r * 0.9); ctx.lineTo(0, -r * 0.5);
+      ctx.strokeStyle = F.steel; ctx.lineWidth = lw * 0.6; ctx.stroke();
+      shape(ctx, F.coral, lw * 0.6, function () { ctx.arc(0, -r * 0.3, r * 0.05, 0, Math.PI * 2); });          // on light
+      ctx.restore();
+    },
+
+    // ---- The boss: the house itself (r is the half-width, 105 in play), with engines ----
+    house: function (ctx, r, o, lw) {
+      const sx = r, sy = r * 80 / 105, X = function (v) { return v * sx; }, Y = function (v) { return v * sy; };
+      const poly = function (pts) { ctx.moveTo(X(pts[0][0]), Y(pts[0][1])); for (let i = 1; i < pts.length; i++) ctx.lineTo(X(pts[i][0]), Y(pts[i][1])); ctx.closePath(); };
+      // Engines out the back, with flames.
+      [[0.05, 0.3], [0.5, 0.75]].forEach(function (e) {
+        const f = 0.12 + Math.random() * 0.1;
+        shape(ctx, F.sunny, lw, function () { poly([[1.18, e[0] + 0.04], [1.18 + f + 0.08, (e[0] + e[1]) / 2], [1.18, e[1] - 0.04]]); });
+        shape(ctx, F.steel, lw, function () { poly([[1, e[0]], [1.2, e[0] - 0.08], [1.2, e[1] + 0.06], [1, e[1]]]); });
+      });
+      shape(ctx, F.coralD, lw, function () { ctx.rect(X(0.5), Y(-1.12), X(0.28), Y(0.6)); });                   // chimney
+      shape(ctx, o.angry ? F.pink : F.sunny, lw, function () { ctx.rect(X(-1), Y(-0.3), X(2), Y(1.15)); });   // walls
+      shape(ctx, F.coral, lw, function () { poly([[-1.18, -0.26], [0, -1.12], [1.18, -0.26]]); });               // roof
+      const open = o.open ? 0.22 : 0;
+      shape(ctx, F.sky, lw, function () { ctx.rect(X(-0.62), Y(0.25), X(0.37), Y(0.6)); });                     // door
+      if (open) shape(ctx, F.skyD, lw, function () { poly([[-0.62, 0.25], [-0.62 - open, 0.35], [-0.62 - open, 0.95], [-0.62, 0.85]]); });
+      shape(ctx, F.white, lw * 0.6, function () { ctx.arc(X(-0.32), Y(0.58), r * 0.02, 0, Math.PI * 2); });
+      shape(ctx, o.angry ? F.coral : F.sky, lw, function () { ctx.rect(X(0.15), Y(0.0), X(0.55), Y(0.5)); });   // window
+      ctx.beginPath(); ctx.moveTo(X(0.425), Y(0)); ctx.lineTo(X(0.425), Y(0.5)); ctx.moveTo(X(0.15), Y(0.25)); ctx.lineTo(X(0.7), Y(0.25));
+      ctx.strokeStyle = INK; ctx.lineWidth = lw; ctx.stroke();
+      shape(ctx, F.sky, lw, function () { ctx.arc(0, Y(-0.55), r * 0.1, 0, Math.PI * 2); });                  // round attic window
     }
   };
 
   CD.drawFlatSprite = function (ctx, type, x, y, r, o) {
     o = o || {};
-    const k = CD.FLAT_MAP[type] || type, f = S[k];
+    const f = S[type];   // type is a flat id (CD.flatId)
     if (!f) return false;
     ctx.save(); ctx.translate(x, y);
     const lw = o.lw || 1.4;
@@ -127,12 +279,15 @@
   };
 
   // ---- Bullets, styled to what fired them (hit size unchanged) ----
-  CD.drawFlatBullets = function (ctx, bs) {
+  const CONFETTI = [F.coral, F.sunny, F.sky, F.grape, F.pink];
+  CD.drawFlatBullets = function (ctx, bs, stage) {
     for (let i = 0; i < bs.length; i++) {
       const o = bs[i], a = Math.atan2(o.vy, o.vx), r = o.r;
+      let id = CD.flatId(stage, o.src);
+      if (id === "boss") id = o.col === "sunny" ? "note" : o.col === "coral" ? "coin" : "bill";   // the house's three kinds
       ctx.save(); ctx.translate(o.x, o.y);
       ctx.beginPath();
-      switch (CD.FLAT_MAP[o.src] || o.src) {
+      switch (id) {
         case "stapler": // a staple
           ctx.rotate(a);
           ctx.moveTo(r * 1.1, -r * 0.9); ctx.lineTo(-r * 0.6, -r * 0.9); ctx.lineTo(-r * 0.6, r * 0.9); ctx.lineTo(r * 1.1, r * 0.9);
@@ -157,6 +312,55 @@
         case "chair": // a loose screw
           ctx.arc(0, 0, r * 1.1, 0, Math.PI * 2); paint(ctx, F.sunny, 1.4);
           ctx.beginPath(); ctx.moveTo(-r * 0.55, 0); ctx.lineTo(r * 0.55, 0); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
+          break;
+        case "cone": // a little cone, point first
+          ctx.rotate(a); ctx.moveTo(r * 1.3, 0); ctx.lineTo(-r * 0.9, -r * 0.95); ctx.lineTo(-r * 0.9, r * 0.95); ctx.closePath(); paint(ctx, F.coral, 1.3);
+          break;
+        case "bus": // a ticket
+          ctx.rotate(a); ctx.rect(-r * 1.3, -r * 0.8, r * 2.6, r * 1.6); paint(ctx, F.sky, 1.3);
+          ctx.beginPath(); ctx.moveTo(r * 0.4, -r * 0.8); ctx.lineTo(r * 0.4, r * 0.8); ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.stroke();
+          break;
+        case "scooter": // a spark
+          ctx.rotate(a);
+          ctx.moveTo(r * 1.4, -r * 0.3); ctx.lineTo(-r * 0.1, -r * 0.2); ctx.lineTo(r * 0.2, -r * 1.0); ctx.lineTo(-r * 1.4, r * 0.3);
+          ctx.lineTo(r * 0.1, r * 0.2); ctx.lineTo(-r * 0.2, r * 1.0); ctx.closePath(); paint(ctx, F.sunny, 1.2);
+          break;
+        case "placecard": // confetti
+          if (o.cc == null) o.cc = Math.floor(Math.random() * CONFETTI.length);
+          ctx.rotate(o.x * 0.08); ctx.rect(-r, -r * 0.65, r * 2, r * 1.3); paint(ctx, CONFETTI[o.cc], 1.1);
+          break;
+        case "bouquet": // a petal
+          ctx.rotate(a); ctx.ellipse(0, 0, r * 1.3, r * 0.75, 0, 0, Math.PI * 2); paint(ctx, F.pink, 1.2);
+          break;
+        case "flute": // a bubble
+          ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2); paint(ctx, F.white, 1.3);
+          ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.3, r * 0.25, 0, Math.PI * 2); ctx.fillStyle = F.sky; ctx.fill();
+          break;
+        case "cake": // a blob of icing
+          ctx.arc(0, 0, r * 1.1, 0, Math.PI * 2); paint(ctx, F.pink, 1.3);
+          break;
+        case "slice": // a crumb
+          ctx.rotate(o.x * 0.1); ctx.rect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6); paint(ctx, F.sunny, 1.1);
+          break;
+        case "mic": // a speech bubble
+          ctx.moveTo(-r * 1.3, -r * 0.9); ctx.lineTo(r * 1.3, -r * 0.9); ctx.lineTo(r * 1.3, r * 0.6); ctx.lineTo(-r * 0.2, r * 0.6);
+          ctx.lineTo(-r * 0.8, r * 1.2); ctx.lineTo(-r * 0.7, r * 0.6); ctx.lineTo(-r * 1.3, r * 0.6); ctx.closePath(); paint(ctx, F.white, 1.2);
+          ctx.beginPath(); for (let k = -1; k <= 1; k++) ctx.rect(k * r * 0.6 - 0.5, -r * 0.2, 1, 1); ctx.fillStyle = INK; ctx.fill();
+          break;
+        case "bill": // an envelope (window envelope: it's a bill)
+          ctx.rotate(Math.sin(o.x * 0.05) * 0.3);   // stays upright, flutters a little
+          ctx.rect(-r * 1.4, -r * 0.95, r * 2.8, r * 1.9); paint(ctx, F.white, 1.3);
+          ctx.beginPath(); ctx.moveTo(-r * 1.4, -r * 0.95); ctx.lineTo(0, r * 0.05); ctx.lineTo(r * 1.4, -r * 0.95); ctx.strokeStyle = INK; ctx.lineWidth = 0.9; ctx.stroke();
+          ctx.beginPath(); ctx.rect(-r * 0.9, r * 0.35, r * 1.1, r * 0.3); ctx.fillStyle = F.coral; ctx.fill();
+          break;
+        case "coin":
+          ctx.arc(0, 0, r * 1.1, 0, Math.PI * 2); paint(ctx, F.sunny, 1.3);
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.55, 0, Math.PI * 2); ctx.strokeStyle = F.sunnyD; ctx.lineWidth = 1; ctx.stroke();
+          break;
+        case "note": // hold music
+          ctx.ellipse(-r * 0.3, r * 0.45, r * 0.75, r * 0.55, -0.4, 0, Math.PI * 2); paint(ctx, F.sunny, 1.3);
+          ctx.beginPath(); ctx.moveTo(r * 0.4, r * 0.35); ctx.lineTo(r * 0.4, -r * 1.3); ctx.lineTo(r * 1.1, -r * 0.9);
+          ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.stroke();
           break;
         default:
           ctx.arc(0, 0, r, 0, Math.PI * 2); paint(ctx, F.coral, 1.2);
@@ -246,7 +450,86 @@
     }
     plant(200, 30, 1); plant(205, 250, 0.9); plant(415, 360, 1.2); plant(560, 360, 1); plant(205, 470, 1.1);
   }
-  const TILES = { office: officeTile };
+  function tree(c, x, y, s) {
+    c.fillStyle = B.plantD; c.beginPath(); c.arc(x, y, 16 * s, 0, Math.PI * 2); c.fill();
+    c.fillStyle = B.plant; c.beginPath(); c.arc(x - 4 * s, y - 4 * s, 11 * s, 0, Math.PI * 2); c.fill();
+  }
+  function car(c, x, y, col, flip) {
+    c.save(); c.translate(x, y); if (flip) c.rotate(Math.PI);
+    c.fillStyle = col; c.strokeStyle = "rgba(30,35,40,0.12)"; c.lineWidth = 1.5;
+    c.beginPath(); c.rect(-34, -16, 68, 32); c.fill(); c.stroke();
+    c.fillStyle = "#AEB5BB"; c.fillRect(-20, -12, 10, 24); c.fillRect(14, -12, 8, 24);   // windscreens
+    c.restore();
+  }
+  // The commute: a high street from above. Pavements, four lanes, a zebra crossing, a bus stop, parked cars.
+  function commuteTile(c) {
+    const R = { road: "#BCC1C5", paint: "#D9DBD6", pave: "#D3D0C8", paveL: "#C8C5BC", kerb: "#C2BEB4" };
+    c.fillStyle = R.pave; c.fillRect(0, 0, TILE_W, TILE_H);
+    c.strokeStyle = R.paveL; c.lineWidth = 1; c.beginPath();
+    for (let x = 0; x <= TILE_W; x += 40) { c.moveTo(x, 0); c.lineTo(x, 70); c.moveTo(x, 530); c.lineTo(x, 600); }
+    c.moveTo(0, 35); c.lineTo(TILE_W, 35); c.moveTo(0, 565); c.lineTo(TILE_W, 565); c.stroke();
+    c.fillStyle = R.kerb; c.fillRect(0, 70, TILE_W, 6); c.fillRect(0, 524, TILE_W, 6);
+    c.fillStyle = R.road; c.fillRect(0, 76, TILE_W, 448);
+    c.fillStyle = R.paint;
+    for (let x = 10; x < TILE_W; x += 60) { c.fillRect(x, 186, 30, 4); c.fillRect(x, 410, 30, 4); }
+    c.fillRect(0, 294, TILE_W, 3); c.fillRect(0, 303, TILE_W, 3);   // double line down the middle
+    for (let y = 84; y < 516; y += 26) c.fillRect(470, y, 50, 14);   // zebra crossing
+    c.fillStyle = "#C9C2AC"; c.fillRect(456, 76, 6, 448); c.fillRect(528, 76, 6, 448);   // give-way lines
+    car(c, 80, 130, "#C9B9B0"); car(c, 300, 240, "#B8C4CF"); car(c, 150, 355, "#CFC6A8", true); car(c, 380, 470, "#C4BCCB", true);
+    // Bus stop shelter and bins on the top pavement, trees on both.
+    c.fillStyle = "#C3C9CD"; c.strokeStyle = "#B4BBC2"; c.lineWidth = 2; c.beginPath(); c.rect(250, 12, 90, 36); c.fill(); c.stroke();
+    c.fillStyle = "#B4BBC2"; c.fillRect(256, 40, 78, 4);
+    c.fillStyle = "#BDB6AA"; c.beginPath(); c.arc(380, 30, 8, 0, Math.PI * 2); c.fill();
+    tree(c, 60, 34, 1); tree(c, 170, 36, 0.9); tree(c, 560, 34, 1); tree(c, 110, 566, 1); tree(c, 330, 564, 0.9); tree(c, 580, 566, 1);
+  }
+  // Wedding season: the reception from above. Parquet, round tables with cloths, the dance floor, the top table.
+  function weddingTile(c) {
+    const P = { floor: "#D6CCBE", plank: "#CBC0B0", cloth: "#E6E2DA", clothE: "#D4CDBF", chair: "#CDBFAA", dance: "#DDD7CC", danceD: "#CEC6B8", petal: "#D9C1BC" };
+    c.fillStyle = P.floor; c.fillRect(0, 0, TILE_W, TILE_H);
+    c.strokeStyle = P.plank; c.lineWidth = 1; c.beginPath();
+    for (let y = 0; y <= TILE_H; y += 20) { c.moveTo(0, y); c.lineTo(TILE_W, y); for (let x = (y / 20) % 2 ? 0 : 40; x < TILE_W; x += 80) { c.moveTo(x, y); c.lineTo(x, y + 20); } }
+    c.stroke();
+    // Dance floor
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { c.fillStyle = (i + j) % 2 ? P.danceD : P.dance; c.fillRect(380 + i * 30, 210 + j * 30, 30, 30); }
+    function table(x, y) {
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; c.fillStyle = P.chair; c.beginPath(); c.arc(x + Math.cos(a) * 46, y + Math.sin(a) * 46, 9, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = P.cloth; c.strokeStyle = P.clothE; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 34, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = B.plant; c.beginPath(); c.arc(x, y, 8, 0, Math.PI * 2); c.fill();
+    }
+    table(80, 90); table(240, 100); table(90, 300); table(250, 300); table(80, 510); table(240, 500); table(470, 500);
+    // The top table along the top right, chairs facing the room
+    c.fillStyle = P.cloth; c.strokeStyle = P.clothE; c.lineWidth = 2; c.beginPath(); c.rect(370, 60, 200, 34); c.fill(); c.stroke();
+    for (let k = 0; k < 6; k++) { c.fillStyle = P.chair; c.beginPath(); c.arc(390 + k * 32, 46, 9, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = B.plant; c.beginPath(); c.ellipse(470, 77, 40, 7, 0, 0, Math.PI * 2); c.fill();
+    // Petals here and there
+    c.fillStyle = P.petal;
+    for (let k = 0; k < 40; k++) { const x = (k * 137) % TILE_W, y = (k * 251) % TILE_H; c.beginPath(); c.ellipse(x, y, 4, 2.4, k, 0, Math.PI * 2); c.fill(); }
+  }
+  // The Mortgage: a suburb from above. Identical roofs, lawns, driveways, a cul-de-sac.
+  function suburbsTile(c) {
+    const U = { lawn: "#C3CDB9", lawnD: "#B8C4AE", road: "#C2C6C9", paint: "#D3D6D3", drive: "#D3D0C8", roof: "#CDBFB6", roofD: "#C1B2A8", fence: "#B9B2A6" };
+    c.fillStyle = U.lawn; c.fillRect(0, 0, TILE_W, TILE_H);
+    c.fillStyle = U.road; c.fillRect(0, 270, TILE_W, 60);
+    c.fillStyle = U.paint; for (let x = 10; x < TILE_W; x += 50) c.fillRect(x, 298, 24, 3);
+    function house(x, y, up) {
+      // Driveway to the road, then the roof (ridge line, two slopes), a garden fence behind.
+      c.fillStyle = U.drive; if (up) c.fillRect(x + 66, y + 70, 30, 270 - (y + 70)); else c.fillRect(x + 66, 330, 30, y - 330);
+      c.fillStyle = U.roof; c.fillRect(x, y, 100, 70);
+      c.fillStyle = U.roofD; c.fillRect(x, up ? y : y + 35, 100, 35);
+      c.strokeStyle = U.roofD; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + 35); c.lineTo(x + 100, y + 35); c.stroke();
+      c.strokeStyle = U.fence; c.lineWidth = 2; c.beginPath();
+      if (up) { c.moveTo(x - 20, y - 20); c.lineTo(x + 130, y - 20); } else { c.moveTo(x - 20, y + 90); c.lineTo(x + 130, y + 90); }
+      c.moveTo(x - 20, up ? y - 20 : y + 90); c.lineTo(x - 20, up ? 260 : 340); c.stroke();
+    }
+    for (let k = 0; k < 4; k++) { house(20 + k * 150, 150, true); house(20 + k * 150, 380, false); }
+    // Back gardens: a trampoline, a paddling pool, a shed
+    c.fillStyle = U.lawnD; c.beginPath(); c.arc(110, 60, 30, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = U.fence; c.beginPath(); c.arc(110, 60, 30, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = "#BCCFD6"; c.beginPath(); c.arc(420, 70, 26, 0, Math.PI * 2); c.fill();
+    c.fillStyle = U.roofD; c.fillRect(260, 520, 40, 30);
+    tree(c, 560, 60, 1.1); tree(c, 250, 70, 0.9); tree(c, 140, 540, 1); tree(c, 480, 550, 1.1);
+  }
+  const TILES = { commute: commuteTile, office: officeTile, wedding: weddingTile, boss: suburbsTile };
   const cache = {};
   CD.drawFlatBackdrop = function (ctx, run, W, scale) {
     const id = run.st.id, H = 360, make = TILES[id], tw = TILE_W * BG_K, th = TILE_H * BG_K;

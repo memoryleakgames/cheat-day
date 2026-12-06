@@ -374,7 +374,7 @@
           e.x += e.svx * md; e.y += e.svy * md;
         }
       }
-      if (!e.seen && e.x < W - 12 && e.x > 0 && e.y > 0 && e.y < H) { e.seen = true; this.notice(d.intro, e); }
+      if (!e.seen && e.x < W - 12 && e.x > 0 && e.y > 0 && e.y < H) { e.seen = true; this.notice(CD.FLAT ? CD.flatId(this.st.id, d.intro) : d.intro, e); }
       // Fire while on screen (not while resting, not when sad).
       const f = e.fire;
       if (f && !e.resting && !e.sad && e.t >= (f.delay || 0) && e.x < W - 8 && e.x > 30 && e.y > -10 && e.y < H + 10) {
@@ -398,7 +398,7 @@
     b.x += (tx - b.x) * Math.min(1, dt * 0.9);
     b.y = H / 2 + Math.sin(b.t * 0.55) * 55;
     if (b.open > 0) b.open -= dt;
-    if (!b.seen && b.x < W - 30) { b.seen = true; this.notice("mortgage", b); }
+    if (!b.seen && b.x < W - 30) { b.seen = true; this.notice(CD.FLAT ? "house" : "mortgage", b); }
     if (this.state !== "play" || b.t < 3) return;
     const src = { bullet: b.phase === 2 ? "sunny" : "magenta", kind: "dot", rot: b.rot, gapY: b.gapY };
     const dx = b.x - 40, dy = b.y;
@@ -848,7 +848,7 @@
   function drawBullets(ctx, run) {
     const bs = run.bullets;
     if (!bs.length) return;
-    if (CD.FLAT) { CD.drawFlatBullets(ctx, bs); return; }
+    if (CD.FLAT) { CD.drawFlatBullets(ctx, bs, run.st.id); return; }
     const groups = {};
     for (let i = 0; i < bs.length; i++) (groups[bs[i].col] || (groups[bs[i].col] = [])).push(bs[i]);
     for (const c in groups) {
@@ -869,9 +869,9 @@
       if (e === hide) continue;
       const so = { t: run.time + e.phase, col: e.flash > 0 ? COL.white : null, flash: e.flash > 0, open: e.open > 0,
         resting: e.resting, sad: e.sad, shield: run.shielded(e) };
-      if (!(CD.FLAT && CD.drawFlatSprite(ctx, e.type, e.x, e.y, e.r, so))) CD.drawSprite(ctx, e.type, e.x, e.y, e.r, so);
+      if (!(CD.FLAT && CD.drawFlatSprite(ctx, CD.flatId(run.st.id, e.type), e.x, e.y, e.r, so))) CD.drawSprite(ctx, e.type, e.x, e.y, e.r, so);
       if (e.tag > 0) {
-        const n = CD.enemyText(e.d.intro);
+        const n = CD.enemyText(CD.FLAT ? CD.flatId(run.st.id, e.d.intro) : e.d.intro);
         if (n) {
           ctx.globalAlpha = Math.min(1, e.tag);
           ctx.beginPath(); CD.textPath(ctx, n.name, e.x, e.y - e.r - 12, 6.5, "center");
@@ -881,32 +881,40 @@
       if (big) {
         ctx.beginPath();
         CD.headPath(ctx, e.x - e.r * 0.2, e.y - e.r * 1.25, e.r * T.BIGHEAD * 0.75);
-        CD.glow(ctx, COL.sunny, 1.4);
+        flatOrGlow(ctx, COL.sunny, 1.4);
       }
     }
+  }
+
+  // Neon glow in the normal look; an ink line with a sunny core in the flat look.
+  function flatOrGlow(ctx, col, w) {
+    if (!CD.FLAT) { CD.glow(ctx, col, w); return; }
+    ctx.strokeStyle = CD.FLATCOL.ink; ctx.lineWidth = w * 2.2; ctx.stroke();
+    ctx.strokeStyle = CD.FLATCOL.sunny; ctx.lineWidth = w * 1.1; ctx.stroke();
   }
 
   function drawBoss(ctx, run) {
     const b = run.boss, x = b.x, y = b.y;
     if (run.intro && run.intro.obj === b) return;
     const col = b.flash > 0 ? COL.white : (b.phase === 3 ? COL.coral : null);
-    CD.drawSprite(ctx, "mortgage", x, y, 105, { t: b.t, col: col, open: b.open > 0, lw: 2 });
+    if (CD.FLAT) CD.drawFlatSprite(ctx, "house", x, y, 105, { t: b.t, flash: b.flash > 0, open: b.open > 0, angry: b.phase === 3, lw: 2 });
+    else CD.drawSprite(ctx, "mortgage", x, y, 105, { t: b.t, col: col, open: b.open > 0, lw: 2 });
     ctx.beginPath();
     CD.textPath(ctx, CD.TEXT.labels.boss, x - 15, y + 50, 7, "center");
-    CD.glow(ctx, COL.white, 1);
+    if (CD.FLAT) { ctx.strokeStyle = CD.FLATCOL.ink; ctx.lineWidth = 1.6; ctx.stroke(); } else CD.glow(ctx, COL.white, 1);
     if (b.phase === 2 && run.state === "play") {
       ctx.beginPath(); ctx.setLineDash([8, 6]);
       ctx.ellipse(x, y - 10, 160, 125, 0, 0, Math.PI * 2);
-      CD.glow(ctx, COL.sunny, 1.6); ctx.setLineDash([]);
+      flatOrGlow(ctx, COL.sunny, 1.6); ctx.setLineDash([]);
       const lines = CD.TEXT.labels.shield, l = lines[Math.floor(b.t * 0.8) % lines.length];
       ctx.beginPath();
       CD.textPath(ctx, l, x, y + 104, 8, "center");
-      CD.glow(ctx, COL.sunny, 1.1);
+      if (CD.FLAT) { ctx.strokeStyle = CD.FLATCOL.ink; ctx.lineWidth = 1.8; ctx.stroke(); } else CD.glow(ctx, COL.sunny, 1.1);
     }
     if (run.cheats.bighead && !run.demo) {
       ctx.beginPath();
       CD.headPath(ctx, x - 10, y - 140, 60);
-      CD.glow(ctx, COL.sunny, 2);
+      flatOrGlow(ctx, COL.sunny, 2);
     }
   }
 
@@ -951,7 +959,7 @@
       if (!run.boss) return;
       f = Math.max(0, run.boss.hp / run.boss.max); col = run.boss.phase === 2 ? COL.sunny : COL.magenta;
       ctx.beginPath(); CD.textPath(ctx, CD.TEXT.labels.balance, x0, y - 9, 5, "left");
-      ctx.globalAlpha = 0.8; ctx.strokeStyle = COL.white; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.8; ctx.strokeStyle = CD.FLAT ? CD.FLATCOL.ink : COL.white; ctx.lineWidth = CD.FLAT ? 1.3 : 1; ctx.stroke(); ctx.globalAlpha = 1;
     } else {
       f = Math.min(1, run.stageT / T.STAGE_LEN); col = COL.ship;
     }
@@ -968,13 +976,13 @@
       CD.drawShip(ctx, x0 + (x1 - x0) * f, y - 1, 5, { lw: 1 });
       // A little flag at the finish.
       ctx.beginPath(); ctx.moveTo(x1 + 6, y + 3); ctx.lineTo(x1 + 6, y - 9); ctx.lineTo(x1 + 14, y - 6); ctx.lineTo(x1 + 6, y - 3);
-      CD.glow(ctx, COL.sunny, 1);
+      flatOrGlow(ctx, COL.sunny, 1);
     }
   }
 
   // A new alien's intro: everything slows down, the alien zooms up big, then shrinks back into place.
   function drawIntro(ctx, run, W) {
-    const i = run.intro, o = i.obj, boss = i.type === "mortgage";
+    const i = run.intro, o = i.obj, boss = o === run.boss;
     const zin = Math.min(1, i.t / 0.25), zout = Math.max(0, (i.t - (i.dur - 0.35)) / 0.35);
     const ease = function (v) { return v * v * (3 - 2 * v); };
     ctx.globalAlpha = (CD.FLAT ? 0.4 : 0.55) * (1 - ease(zout)) * ease(zin);
@@ -986,9 +994,12 @@
     const tx = o.x, ty = o.y;
     const x = bx + (tx - bx) * k, y = by + (ty - by) * k;
     const r = (baseR + (bigR - baseR) * z) + (baseR - (baseR + (bigR - baseR) * z)) * k;
-    const type = boss ? "mortgage" : o.type;
+    const type = boss ? "mortgage" : o.type, fid = CD.FLAT && (boss ? "house" : CD.flatId(run.st.id, type));
     const io = { t: run.time + (o.phase || 0), lw: 1.5 + (r / baseR - 1) * 0.6, resting: false };
-    if (!(CD.FLAT && CD.drawFlatSprite(ctx, type, x, y, r, { t: io.t, lw: 1.4 * r / baseR }))) CD.drawSprite(ctx, type, x, y, r, io);
-    if (o.partner && !boss && !k) CD.drawSprite(ctx, o.partner.type, x + r * 1.6, y + r * 0.5, r * 0.8, { t: run.time + 1, lw: 2 });
+    if (!(CD.FLAT && CD.drawFlatSprite(ctx, fid, x, y, r, { t: io.t, lw: 1.4 * r / baseR }))) CD.drawSprite(ctx, type, x, y, r, io);
+    if (o.partner && !boss && !k) {
+      const px = x + r * 1.6, py = y + r * 0.5, pr = r * 0.8;
+      if (!(CD.FLAT && CD.drawFlatSprite(ctx, fid, px, py, pr, { t: run.time + 1, lw: 1.4 * pr / baseR }))) CD.drawSprite(ctx, o.partner.type, px, py, pr, { t: run.time + 1, lw: 2 });
+    }
   }
 })();

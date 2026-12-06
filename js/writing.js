@@ -32,13 +32,22 @@
       bestman: { name: "Best man", line: "His speech has been going for nine minutes.", more: "Has not yet reached the part about the couple.", stat: "Speech: page 4 of 31" },
       mortgage: { name: "The Mortgage", line: "25 years. Fixed rate. No escape.", more: "Overpayments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
     },
-    // PROTOTYPE (?flat): the office's aliens as office objects, keyed by the alien they replace.
+    // PROTOTYPE (?flat): each stage's aliens as objects from that setting, keyed by flat id (CD.FLAT_MAP in flat.js).
     flatEnemies: {
-      grunt: { name: "Sticky note", line: "Says CALL BACK. Nobody knows who wrote it.", more: "Has been on that monitor since the last reorg.", stat: "Adhesion: fading" },
-      badback: { name: "Filing cabinet", line: "Heavy. Slow. Full of 2009.", more: "The middle drawer has never fully closed.", stat: "Drawers: one sticks" },
-      burnout: { name: "Stapler", line: "Fires twelve staples, then jams. Every time.", more: "Belongs to someone in accounts. They will ask.", stat: "Staples: never when needed" },
-      replyall: { name: "Printer", line: "Hit it and it prints copies. Of everything.", more: "Says it's out of cyan. You're printing in black.", stat: "Status: paper jam in tray 2" },
-      circleback: { name: "Office chair", line: "Rolls past. Rolls back. Nobody's sitting in it.", more: "The lever only goes down.", stat: "Height: stuck at lowest" }
+      cone: { name: "Traffic cone", line: "Roadworks. Since March. Nobody has seen a worker.", more: "One always ends up on a statue by Sunday.", stat: "Lanes closed: all of them" },
+      bus: { name: "Bus", line: "Big. Slow. Wasn't on the timetable.", more: "Three of them turn up at once. Then none for an hour.", stat: "Next bus: 4 min (for 20 min)" },
+      scooter: { name: "E-scooter", line: "Zooms off at full speed. Then the battery dies.", more: "Left in the middle of the pavement by someone who isn't coming back.", stat: "Battery: 3%" },
+      sticky: { name: "Sticky note", line: "Says CALL BACK. Nobody knows who wrote it.", more: "Has been on that monitor since the last reorg.", stat: "Adhesion: fading" },
+      cabinet: { name: "Filing cabinet", line: "Heavy. Slow. Full of 2009.", more: "The middle drawer has never fully closed.", stat: "Drawers: one sticks" },
+      stapler: { name: "Stapler", line: "Fires twelve staples, then jams. Every time.", more: "Belongs to someone in accounts. They will ask.", stat: "Staples: never when needed" },
+      printer: { name: "Printer", line: "Hit it and it prints copies. Of everything.", more: "Says it's out of cyan. You're printing in black.", stat: "Status: paper jam in tray 2" },
+      chair: { name: "Office chair", line: "Rolls past. Rolls back. Nobody's sitting in it.", more: "The lever only goes down.", stat: "Height: stuck at lowest" },
+      flute: { name: "Champagne flute", line: "Always comes in pairs. Lose one and the other goes flat.", more: "Somebody keeps tapping one with a knife.", stat: "Toasts: ongoing" },
+      cake: { name: "Wedding cake", line: "Nobody touches a slice until the cake's been cut.", more: "Cost more than your first car.", stat: "Tiers: five. Slices: guarded" },
+      placecard: { name: "Place card", line: "Table 12. By the speakers. Next to someone's ex.", more: "Your name is spelled wrong. Again.", stat: "Seating plan: political" },
+      mic: { name: "Microphone", line: "The best man has had it for nine minutes.", more: "He hasn't got to the part about the couple yet.", stat: "Speech: page 4 of 31" },
+      bouquet: { name: "Bouquet", line: "Gets thrown. Comes back. Nobody wants to catch it.", more: "Everyone single has suddenly gone to the bar.", stat: "Catches: zero, on purpose" },
+      house: { name: "The Mortgage", line: "25 years. Fixed rate. No escape.", more: "Overpayments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
     },
     introKicker: "New arrival",
     introGo: "Got it ▶",
@@ -104,6 +113,7 @@
 
     fieldTitle: "Field guide",
     fieldDek: "Everyone you've met. They grew up too.",
+    fieldDekFlat: "Everything that's come at you so far.",
     fieldUnknown: "Not met yet",
     fieldBtn: "Field guide",
 
