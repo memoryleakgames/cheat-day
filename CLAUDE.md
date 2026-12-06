@@ -2,7 +2,7 @@
 
 Studio-wide rules (stack, look, palette, tone, git) are in `../CLAUDE.md`. This file adds game-specific detail.
 Repo `memoryleakgames/cheat-day` (public, created 5 Dec 2026), served by GitHub Pages from `main` at
-https://memoryleakgames.com/cheat-day/, so pushing to `main` publishes: ask first. The home page card is still Coming soon. `DESIGN.md` summarises the design the owner approved on 5 Dec 2026
+https://memoryleakgames.com/cheat-day/, so pushing to `main` publishes: ask first. The home page spotlight card uses `images/home-card.png` (copied to `site/images/cheat-day.png`; copy it again after re-rendering). `DESIGN.md` summarises the design the owner approved on 5 Dec 2026
 (full doc: https://claude.ai/artifact/KXiXPYiqvwfJCWqWmbxopF); change it when the rules change.
 Writing review doc (all player-facing copy, from writing.js, 5 Dec 2026): https://claude.ai/artifact/Kjpr6kiprF9iXbqEfqWwHt
 
