@@ -23,31 +23,31 @@
     // time you meet one, and in the field guide.
     enemies: {
       grunt: { name: "Grunt", line: "Wanted to conquer Earth. Now does it 9 to 5.", more: "Still wears the lanyard for a building it left in 2019.", stat: "Threat level: clocked in" },
-      badback: { name: "Bad back", line: "Can't turn round. Slept funny in 2019.", more: "Will tell you about the physio. At length.", stat: "Armour: lumbar support" },
-      burnout: { name: "Burnout", line: "Gives 110%. Then needs a lie-down.", more: "Calendar blocked for \"focus time\". All of it.", stat: "Fires: in bursts" },
-      replyall: { name: "Reply-all", line: "Hit it once and everyone gets a copy.", more: "Every copy says \"please remove me from this list\".", stat: "Copies: everyone" },
+      badback: { name: "Bad back", line: "Can't turn around. Slept funny in 2019.", more: "Will tell you about physical therapy. At length.", stat: "Armor: lumbar support" },
+      burnout: { name: "Burnout", line: "Gives 110%. Then needs a nap.", more: "Calendar blocked for \"focus time.\" All of it.", stat: "Fires: in bursts" },
+      replyall: { name: "Reply-all", line: "Hit it once and everyone gets a copy.", more: "Every copy says \"please remove me from this list.\"", stat: "Copies: everyone" },
       circleback: { name: "Circle back", line: "Flies past. Then circles back. Every time.", more: "Would like to take this offline.", stat: "Agenda: unclear" },
       plusone: { name: "Plus-one", line: "Never seen alone. Lose one and the other gets sad.", more: "RSVP'd for two. Brought three.", stat: "Dietary needs: noted" },
       helicopter: { name: "Helicopter parent", line: "Hovers. Shields the little ones. Has notes.", more: "Has already emailed your manager.", stat: "Kids: off limits" },
       bestman: { name: "Best man", line: "His speech has been going for nine minutes.", more: "Has not yet reached the part about the couple.", stat: "Speech: page 4 of 31" },
-      mortgage: { name: "The Mortgage", line: "25 years. Fixed rate. No escape.", more: "Overpayments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
+      mortgage: { name: "The Mortgage", line: "30 years. Fixed rate. No escape.", more: "Extra payments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
     },
     // The flat look (default): each stage's aliens as objects from that setting, keyed by flat id (CD.FLAT_MAP in flat.js).
     flatEnemies: {
-      cone: { name: "Traffic cone", line: "Roadworks. Since March. Nobody has seen a worker.", more: "One always ends up on a statue by Sunday.", stat: "Lanes closed: all of them" },
-      bus: { name: "Bus", line: "Big. Slow. Wasn't on the timetable.", more: "Three of them turn up at once. Then none for an hour.", stat: "Next bus: 4 min (for 20 min)" },
-      scooter: { name: "E-scooter", line: "Zooms off at full speed. Then the battery dies.", more: "Left in the middle of the pavement by someone who isn't coming back.", stat: "Battery: 3%" },
+      cone: { name: "Traffic cone", line: "Road work. Since March. Nobody has seen a worker.", more: "One always ends up on a statue by Sunday.", stat: "Lanes closed: all of them" },
+      bus: { name: "Bus", line: "Big. Slow. Wasn't on the schedule.", more: "Three of them show up at once. Then none for an hour.", stat: "Next bus: 4 min (for 20 min)" },
+      scooter: { name: "E-scooter", line: "Zooms off at full speed. Then the battery dies.", more: "Left in the middle of the sidewalk by someone who isn't coming back.", stat: "Battery: 3%" },
       sticky: { name: "Sticky note", line: "Says CALL BACK. Nobody knows who wrote it.", more: "Has been on that monitor since the last reorg.", stat: "Adhesion: fading" },
       cabinet: { name: "Filing cabinet", line: "Heavy. Slow. Full of 2009.", more: "The middle drawer has never fully closed.", stat: "Drawers: one sticks" },
-      stapler: { name: "Stapler", line: "Fires twelve staples, then jams. Every time.", more: "Belongs to someone in accounts. They will ask.", stat: "Staples: never when needed" },
+      stapler: { name: "Stapler", line: "Fires twelve staples, then jams. Every time.", more: "Belongs to someone in accounting. They will ask.", stat: "Staples: never when needed" },
       printer: { name: "Printer", line: "Hit it and it prints copies. Of everything.", more: "Says it's out of cyan. You're printing in black.", stat: "Status: paper jam in tray 2" },
       chair: { name: "Office chair", line: "Rolls past. Rolls back. Nobody's sitting in it.", more: "The lever only goes down.", stat: "Height: stuck at lowest" },
       flute: { name: "Champagne flute", line: "Always comes in pairs. Lose one and the other goes flat.", more: "Somebody keeps tapping one with a knife.", stat: "Toasts: ongoing" },
       cake: { name: "Wedding cake", line: "Nobody touches a slice until the cake's been cut.", more: "Cost more than your first car.", stat: "Tiers: five. Slices: guarded" },
-      placecard: { name: "Place card", line: "Table 12. By the speakers. Next to someone's ex.", more: "Your name is spelled wrong. Again.", stat: "Seating plan: political" },
-      mic: { name: "Microphone", line: "The best man has had it for nine minutes.", more: "He hasn't got to the part about the couple yet.", stat: "Speech: page 4 of 31" },
+      placecard: { name: "Place card", line: "Table 12. By the speakers. Next to someone's ex.", more: "Your name is spelled wrong. Again.", stat: "Seating chart: political" },
+      mic: { name: "Microphone", line: "The best man has had it for nine minutes.", more: "He hasn't gotten to the part about the couple yet.", stat: "Speech: page 4 of 31" },
       bouquet: { name: "Bouquet", line: "Gets thrown. Comes back. Nobody wants to catch it.", more: "Everyone single has suddenly gone to the bar.", stat: "Catches: zero, on purpose" },
-      house: { name: "The Mortgage", line: "25 years. Fixed rate. No escape.", more: "Overpayments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
+      house: { name: "The Mortgage", line: "30 years. Fixed rate. No escape.", more: "Extra payments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
     },
     introKicker: "New arrival",
     introGo: "Got it ▶",
@@ -63,7 +63,7 @@
     announce: {
       clear: ["Stage clear. No notes.", "Flawless.", "A natural.", "Textbook.", "Clean. Very clean.",
         "They'll be talking about that one.", "Exactly as the developers intended."],
-      boss: ["25 years remaining.", "Variable rate. Please hold.", "Final payment."],
+      boss: ["30 years remaining.", "Adjustable rate. Please hold.", "Final payment."],
       won: "Paid off. Somehow.",
       ready: "Go."
     },
@@ -79,7 +79,7 @@
         "Honestly? Inspiring."],
       wonClean: "No cheats. You absolute legend.",
       lost: ["A strategic retreat.", "The aliens win this round.", "Rescheduled for next lunch."],
-      fine: "*Score verified by the honour system.",
+      fine: "*Score verified by the honor system.",
       best: "Best",
       newBest: "New best!"
     },
