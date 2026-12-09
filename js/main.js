@@ -93,7 +93,7 @@
   // Which boss waits at the end of this run: The Mortgage until you've paid it off once; after that, one run in
   // three it's The Minivan instead. Add ?boss=minivan (or mortgage) to the address to pick one for testing.
   function pickBoss() {
-    const q = /[?&]boss=(minivan|mortgage)/.exec(location.search);
+    const q = /[?&]boss=(minivan|mortgage)/.exec(location.search);
     if (q) return q[1];
     return trophies.indexOf("legend") >= 0 && Math.random() < 1 / 3 ? "minivan" : "mortgage";
   }
