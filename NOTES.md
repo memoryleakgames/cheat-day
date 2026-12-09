@@ -33,4 +33,37 @@ Picks (owner, 9 Dec 2026):
 - Boss choice (my default, confirm when building): first win always The Mortgage; afterward The Minivan 1 run in 3.
 
 Gemini prompts: `gemini-prompt.md` (5 sheets: commute, office, wedding, Mortgage, Minivan; magenta key background,
-no text). Waiting on the owner to run them and bring back file paths.
+no text). I ran all five myself in the owner's Gemini (Chrome, signed in) on 9 Dec 2026, in one chat titled
+"Commute Sprite Generation" (Nano Banana 3). All five came back clean: magenta background, no text, engines at the back.
+First read: more detailed than the in-game code art (inner panels, extra shading), so the small enemies probably stay
+drawn in code with these as the guide; the bosses' damage states are the best candidates for image sprites.
+Downloaded with the owner's OK (9 Dec 2026): five JPEGs (1.75k to 2.3k px) copied to
+`../cheat-day-art-ref/` (outside the repo) as 1-commute ... 5-minivan.jpeg; transparent cut-outs in `cut/` (made by
+a magenta key + blob split; the minivan row and one Mortgage pair came out merged and need a re-cut).
+`compare-code-vs-gemini.png` there: code sprites vs Gemini cut-outs at in-game size. At that size they sit together
+fine; Gemini's are a bit more detailed with light shading, and a faint magenta fringe shows on edges (JPEG source).
+
+Recommendation given to the owner: the six new enemies are drawn in code (they need continuous animation: wing
+flaps, the umbrella opening, rotors, the speaker's thump on the beat, the laptop screen; and they must match the 16
+code-drawn neighbors). The Mortgage and the Minivan become image sprites (WebP, one per damage stage) with
+code-drawn moving parts on top (flames, smoke, mailbox, door), because the boss is alone on screen, so the richer
+look can't clash, and a boss should look special.
+
+### Built (9 Dec 2026, owner: "Yes, build it")
+- Six new enemies drawn in code (flat look; the ?neon look borrows alien shapes): pigeon flock, umbrella (shield),
+  laptop (warning line, then beam; Do Not Disturb and bombs stop beams), water cooler (chat circle, up to 5), drone
+  (warning chevron, then in from behind), DJ speaker (rings on the music's beat via `CD.sound.untilBeat`). Each has an
+  intro card, field-guide entry and its own bullet look (feather, raindrop, bubble, flash, sound wave).
+- Bosses as painted WebP (`images/boss/`, 12 files, ~320 KB total; only one boss's set loads per run):
+  The Mortgage with 4 damage frames + tarp frame, mailbox that fires the bills, lawnmowers in phase 3;
+  The Minivan (4 frames, car seats, luggage walls in a phase it can be hurt in, hubcaps in "Check engine").
+  Hits brighten the painted art instead of fading it.
+- Boss choice: first win always The Mortgage; after the "legend" trophy, The Minivan 1 run in 3. `?boss=minivan`.
+- Copy changed: trophies "legend" and "expired" now say "the final boss"; new share line for the Minivan.
+- Tested in the Browser pane (stepped engine): all 3 stages clear with every new behavior active; both bosses beaten;
+  both looks (flat and ?neon) render every frame without errors; field guide 21/21 with the painted bosses.
+- Not checked: a real phone (painted bosses are upscaled ~1.5x on 3x screens, may look slightly soft), no-cheat
+  difficulty with the new enemies, 700x260 menus (no menu layout changed).
+- Exporter scripts used: magenta key + despill + blob cut, then frames aligned on a shared canvas (bottom edge and
+  the centre of the bottom strip). If the art is redone, re-cut from the sheets in ../cheat-day-art-ref/.
+- Stale: the design doc and writing review artifacts (don't list the new enemies or the Minivan).

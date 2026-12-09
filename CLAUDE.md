@@ -28,15 +28,24 @@ Classic scripts sharing `window.CD`; load order writing, audio, vector, sprites,
   has a floor plan (high street, office, wedding reception, suburb) and turns its aliens into that setting's objects,
   stage by stage (`CD.FLAT_MAP`, `CD.flatId(stage, type)`): cones, bus, e-scooters; sticky notes, filing cabinet,
   stapler, printer, office chair; place cards, bouquet, champagne flutes, wedding cake with slices, microphone; the
-  boss is the house. Writing in `TEXT.flatEnemies` keyed by flat id; met objects in `cheatday.met-flat` (the field
+  boss is the house. Added 9 Dec 2026: pigeons and umbrellas (commute), laptop on a call and water cooler (office),
+  photographer drone and DJ speaker (wedding), all drawn in code like the rest. The bosses are the exception: painted
+  WebP frames in `images/boss/` (cut from Gemini art, source sheets outside the repo in `../cheat-day-art-ref/`),
+  one per damage stage, loaded per boss by `CD.loadBossArt`, with code-drawn moving parts and fallbacks. Writing in `TEXT.flatEnemies` keyed by flat id; met objects in `cheatday.met-flat` (the field
   guide lists `CD.FLAT_IDS`). `vector.js`/`sprites.js` and the neon branches in game.js are the `?neon` look.
 - `js/game.js` – the rules engine and renderer, no DOM: `CD.TUNING` (all numbers), `CD.ENEMY`, `new CD.Run({cheats,
   onEvent})`, `start(stage)`, `update(dt, input)`, `setCheat`, `bomb`, `continueStage`, `CD.render(ctx, run, scale)`.
   The world is 360 units tall; `run.W` follows the screen shape.
 - `js/stages.js` – `CD.STAGES`: three ~90 s scripted stages (`[time, spawn]` events, plus `pair` for plus-ones and
   `family` for a helicopter parent and kids) and the boss stage. Each stage brings in its new aliens one at a time.
-  Boss phases live in `updateBoss` in game.js (spiral + fans; 14 s shield with walls and hold music; final storm).
-  Alien behaviours (bursts, splitting, U-turns, orbiting shielded kids, sad partners) live in `updateEnemies`/`damage`.
+  Boss phases live in `updateBoss` in game.js (spiral + fans; 14 s shield with walls and hold music; final storm;
+  bills come from the mailbox, lawnmowers from the garage in the last phase). The alternate boss, The Minivan
+  (`updateVan`: car seats, a road-trip phase of luggage walls it can be hurt in, then "Check engine"), replaces The
+  Mortgage one run in three once you've beaten the game (`pickBoss` in main.js; `?boss=minivan` or
+  `CD.debug.boss("minivan")` to test). Stage names for the last stage come from `CD.stageText(run, i)`.
+  Alien behaviours (bursts, splitting, U-turns, orbiting shielded kids, sad partners, flocks that scatter, the
+  umbrella's shield, laptop beams, the cooler's chat circle, the drone from behind, the speaker on the beat via
+  `CD.sound.untilBeat`) live in `updateEnemies`/`damage`/`collide`.
   Each stage has its own dim backdrop in `BACKDROP` in game.js.
 - `js/audio.js` – Web Audio sound effects and a small step sequencer: loops `stage`, `stage2`, `stage3`, `boss`,
   `hold` (all original). Mute in localStorage `cheatday.muted`.

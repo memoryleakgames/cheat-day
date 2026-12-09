@@ -30,7 +30,14 @@
       plusone: { name: "Plus-one", line: "Never seen alone. Lose one and the other gets sad.", more: "RSVP'd for two. Brought three.", stat: "Dietary needs: noted" },
       helicopter: { name: "Helicopter parent", line: "Hovers. Shields the little ones. Has notes.", more: "Has already emailed your manager.", stat: "Kids: off limits" },
       bestman: { name: "Best man", line: "His speech has been going for nine minutes.", more: "Has not yet reached the part about the couple.", stat: "Speech: page 4 of 31" },
-      mortgage: { name: "The Mortgage", line: "30 years. Fixed rate. No escape.", more: "Extra payments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
+      pigeon: { name: "Pigeon", line: "Has never once moved out of the way.", more: "Hit one and the whole flock acts like it's never seen a bus before.", stat: "Fear of traffic: none" },
+      umbrella: { name: "Umbrella", line: "Opened indoors. Takes up the whole sidewalk.", more: "While it's open, nothing gets through. Wait for it to close.", stat: "Personal space: 4 feet" },
+      laptop: { name: "Laptop on a call", line: "\"Can everyone see my screen?\"", more: "Watch for the line. Then everyone can see the screen.", stat: "Status: you're on mute" },
+      cooler: { name: "Water cooler", line: "Everyone stops here for eleven minutes.", more: "When it goes, they all get back to work at once.", stat: "Gossip: refilled hourly" },
+      drone: { name: "Photographer drone", line: "4,000 shots of the cake. None of the vows.", more: "Comes in from behind for the candid angle.", stat: "Photos delivered: in 9 months" },
+      speaker: { name: "DJ speaker", line: "Plays the same three songs. You know which three.", more: "Every ring lands on the beat. The DJ is very proud of this.", stat: "Requests: ignored" },
+      mortgage: { name: "The Mortgage", line: "30 years. Fixed rate. No escape.", more: "Extra payments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" },
+      minivan: { name: "The Minivan", line: "You swore you'd never get one.", more: "The sliding door is honestly great, though.", stat: "Cupholders: 14" }
     },
     // The flat look (default): each stage's aliens as objects from that setting, keyed by flat id (CD.FLAT_MAP in flat.js).
     flatEnemies: {
@@ -47,7 +54,14 @@
       placecard: { name: "Place card", line: "Table 12. By the speakers. Next to someone's ex.", more: "Your name is spelled wrong. Again.", stat: "Seating chart: political" },
       mic: { name: "Microphone", line: "The best man has had it for nine minutes.", more: "He hasn't gotten to the part about the couple yet.", stat: "Speech: page 4 of 31" },
       bouquet: { name: "Bouquet", line: "Gets thrown. Comes back. Nobody wants to catch it.", more: "Everyone single has suddenly gone to the bar.", stat: "Catches: zero, on purpose" },
-      house: { name: "The Mortgage", line: "30 years. Fixed rate. No escape.", more: "Extra payments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" }
+      pigeon: { name: "Pigeon", line: "Has never once moved out of the way.", more: "Hit one and the whole flock acts like it's never seen a bus before.", stat: "Fear of traffic: none" },
+      umbrella: { name: "Umbrella", line: "Opened indoors. Takes up the whole sidewalk.", more: "While it's open, nothing gets through. Wait for it to close.", stat: "Personal space: 4 feet" },
+      laptop: { name: "Laptop on a call", line: "\"Can everyone see my screen?\"", more: "Watch for the line. Then everyone can see the screen.", stat: "Status: you're on mute" },
+      cooler: { name: "Water cooler", line: "Everyone stops here for eleven minutes.", more: "When it goes, they all get back to work at once.", stat: "Gossip: refilled hourly" },
+      drone: { name: "Photographer drone", line: "4,000 shots of the cake. None of the vows.", more: "Comes in from behind for the candid angle.", stat: "Photos delivered: in 9 months" },
+      speaker: { name: "DJ speaker", line: "Plays the same three songs. You know which three.", more: "Every ring lands on the beat. The DJ is very proud of this.", stat: "Requests: ignored" },
+      house: { name: "The Mortgage", line: "30 years. Fixed rate. No escape.", more: "Extra payments welcome. Within limits. Not yours.", stat: "Remaining balance: yes" },
+      minivan: { name: "The Minivan", line: "You swore you'd never get one.", more: "The sliding door is honestly great, though.", stat: "Cupholders: 14" }
     },
     introKicker: "New arrival",
     introGo: "Got it ▶",
@@ -55,6 +69,7 @@
     // Words drawn in the play area (stroke font, capitals).
     labels: {
       boss: "THE MORTGAGE",
+      bossVan: "THE MINIVAN",
       balance: "REMAINING BALANCE",
       shield: ["UNDER REVIEW", "PLEASE HOLD"]
     },
@@ -64,6 +79,7 @@
       clear: ["Stage clear. No notes.", "Flawless.", "A natural.", "Textbook.", "Clean. Very clean.",
         "They'll be talking about that one.", "Exactly as the developers intended."],
       boss: ["30 years remaining.", "Adjustable rate. Please hold.", "Final payment."],
+      bossVan: ["72-month loan. 0% down.", "Road trip. Nobody's asleep yet.", "Check engine."],
       won: "Paid off. Somehow.",
       ready: "Go."
     },
@@ -123,7 +139,7 @@
     trophiesTitle: "Trophies",
     trophyNew: "Trophy: ",
     trophies: [
-      { id: "legend", name: "Lunch break legend", how: "Pay off The Mortgage, any way at all." },
+      { id: "legend", name: "Lunch break legend", how: "Pay off the final boss, any way at all." },
       { id: "hardway", name: "Did it the hard way", how: "Beat the game with no cheats." },
       { id: "resourceful", name: "Resourceful", how: "Use all 8 cheats in one run." },
       { id: "flawless", name: "Flawless*", how: "Beat the boss in god mode." },
@@ -136,13 +152,14 @@
       { id: "nevergaveup", name: "Never gave up", how: "Use 10 continues in one run." },
       { id: "unknown", name: "Monday morning", how: "Lose a life in the first 3 seconds." },
       { id: "showingoff", name: "Showing off", how: "Clear The commute with no cheats." },
-      { id: "expired", name: "Paid off early", how: "Beat The Mortgage in under 60 seconds." },
+      { id: "expired", name: "Paid off early", how: "Beat the final boss in under 60 seconds." },
       { id: "fullsignal", name: "Fully caffeinated", how: "Reach 4 coffees without the All power-ups cheat." },
       { id: "fieldguide", name: "Field researcher", how: "Meet everyone in the field guide." }
     ],
 
     share: {
       won: "Cheat Day: I paid off The Mortgage.",
+      wonVan: "Cheat Day: I paid off The Minivan.",
       lost: function (stageName) { return "Cheat Day: I made it to " + stageName + "."; },
       legit: "*totally legit",
       clean: "No cheats. Actually.",
@@ -151,6 +168,13 @@
       cantCopy: "Couldn't copy here. Try a screenshot!",
       cantSave: "Can't save the picture from here. Try a screenshot!"
     }
+  };
+
+  // A stage's name and banner for this run: the final stage is named after whichever boss turned up.
+  CD.stageText = function (run, i) {
+    const st = CD.TEXT.stages[i];
+    if (i === CD.TEXT.stages.length - 1 && run && run.bossKind === "minivan") return { name: "The Minivan", intro: st.intro, sub: "The Minivan" };
+    return st;
   };
 
   // The intro-card / name-tag text for an enemy type (the flat look swaps in its objects).

@@ -176,6 +176,11 @@
       }
     }
   };
+  // The objects added on 9 Dec 2026 were designed for the flat look; in the ?neon look they borrow an alien's shape.
+  [["pigeon", "kid"], ["umbrella", "circleback"], ["laptop", "burnout"], ["cooler", "badback"], ["drone", "circleback"],
+    ["speaker", "badback"], ["mower", "grunt"], ["carseat", "grunt"], ["minivan", "mortgage"]].forEach(function (a) {
+    BODY[a[0]] = BODY[a[1]]; PROP[a[0]] = PROP[a[1]]; LOOK[a[0]] = LOOK[a[1]];
+  });
 
   CD.drawSprite = function (ctx, type, x, y, r, o) {
     o = o || {};

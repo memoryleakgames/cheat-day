@@ -14,6 +14,14 @@ Full doc (kept up to date): https://claude.ai/artifact/KXiXPYiqvwfJCWqWmbxopF
   then rests with Zs), Reply-all (splits into copies), Circle back (flies past, loops round, leaves), Plus-ones (pairs;
   lose one and the other slows and stops firing), Helicopter parent (kids circle it, shielded until it goes), Best man
   (long spiral "speech"). Boss: The Mortgage, a flying house.
+- **More aliens (9 Dec 2026, owner's picks):** pigeon flock (a V; hit one and they all scatter, then regroup), umbrella
+  (opens into a shield your shots can't pass, closes to fire drips), laptop on a call (a warning line, then a "screen
+  share" beam), water cooler (pulls passers-by into a chat; they all fire when it goes), photographer drone (comes in
+  from behind, with a warning at the left edge), DJ speaker (rings on the music's beat).
+- **Bosses (9 Dec 2026):** The Mortgage got painted art with damage you can see, a mailbox that fires the bills, a tarp
+  and satellite dish while on hold, and lawnmowers from the garage at the end. **The Minivan** ("You swore you'd never
+  get one") replaces it one run in three once you've beaten the game: car seats from the sliding door, a road trip of
+  luggage walls, then "Check engine." Your first win is always against The Mortgage.
 - **Intro cards:** the first time you ever meet an enemy, it zooms up big beside a card (name, one line, an extra joke,
   a fake stat) and the game holds still until you tap Got it (no sooner than 0.7 s); then it shrinks into place. Once
   per device (saved).

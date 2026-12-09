@@ -117,6 +117,17 @@
       if (!timer) timer = setInterval(schedule, 30);
       if (!song) { clearInterval(timer); timer = null; }
     },
+    // Seconds until the music's next downbeat that's a multiple of n eighth notes (null when nothing is playing).
+    // The DJ speaker uses this to thump in time with the music.
+    untilBeat: function (n, min) {
+      if (!song || !ac || muted) return null;
+      const spb = 60 / song.bpm / 2, now = ac.currentTime;
+      let k = Math.floor(step + (now - nextT) / spb) + 1;
+      k = Math.ceil(k / n) * n;
+      let t = nextT + (k - step) * spb - now;
+      while (t < (min || 0)) t += n * spb;
+      return t;
+    },
     musicDuck: function (on) { if (musicGain) musicGain.gain.value = on ? 0.35 : 1; },
     click: play(function () { tone(880, 0, 0.04, "square", 0.04); }),
     shoot: play(function () { if (gate("shoot", 0.11)) tone(1500, 0, 0.05, "triangle", 0.012, 700); }),

@@ -90,9 +90,17 @@
     show("title");
   }
 
+  // Which boss waits at the end of this run: The Mortgage until you've paid it off once; after that, one run in
+  // three it's The Minivan instead. Add ?boss=minivan (or mortgage) to the address to pick one for testing.
+  function pickBoss() {
+    const q = /[?&]boss=(minivan|mortgage)/.exec(location.search);
+    if (q) return q[1];
+    return trophies.indexOf("legend") >= 0 && Math.random() < 1 / 3 ? "minivan" : "mortgage";
+  }
+
   function startRun() {
     CD.sound.unlock();
-    run = new CD.Run({ cheats: cheats, met: met, onEvent: onEvent });
+    run = new CD.Run({ cheats: cheats, met: met, onEvent: onEvent, boss: pickBoss() });
     run.W = worldW;
     runTrophies = [];
     show("play");
@@ -214,7 +222,7 @@
     else if (name === "bomb") { S.bomb(); checkTrophies(); }
     else if (name === "pickup") { S.pickup(); checkTrophies(); }
     else if (name === "stageStart") {
-      const st = TX.stages[d.index];
+      const st = CD.stageText(run, d.index);
       announce(st.intro, st.sub, 2200);
       S.music(CD.STAGES[d.index].music);
     } else if (name === "stageClear") {
@@ -226,9 +234,10 @@
       if (d.intro) showIntro(d.type);
       checkTrophies();
     } else if (name === "bossPhase") {
-      if (d.phase === 1) setTimeout(function () { if (run && run.stage === 3) announce(TX.announce.boss[0], "", 2400); }, 2300);
-      else announce(TX.announce.boss[d.phase - 1], "", 2400);
-      if (d.phase === 2) { S.hold(); S.music("hold"); }
+      const lines = run && run.bossKind === "minivan" ? TX.announce.bossVan : TX.announce.boss;
+      if (d.phase === 1) setTimeout(function () { if (run && run.stage === 3) announce(lines[0], "", 2400); }, 2300);
+      else announce(lines[d.phase - 1], "", 2400);
+      if (d.phase === 2 && !(run && run.bossKind === "minivan")) { S.hold(); S.music("hold"); }
       if (d.phase === 3) S.music("boss");
     } else if (name === "lifeLost") S.death();
     else if (name === "death") {
@@ -272,7 +281,7 @@
     $("sc-score").textContent = C.bonus + ": +" + (r.score - r.stageScore).toLocaleString() + "*";
     $("sc-cheats").textContent = used.length ? C.cheats + " " + used.map(function (c) { return c.emoji; }).join(" ") : C.clean;
     const nb = $("next-btn");
-    nb.textContent = C.next(TX.stages[n].name);
+    nb.textContent = C.next(CD.stageText(run, n).name);
     $("sc-cheats-btn").textContent = C.openCheats;
     // A short wait, so someone mashing the bomb key doesn't skip the card.
     nb.disabled = true;
@@ -324,6 +333,10 @@
     });
     $("f-count").textContent = n + "/" + ids.length;
     show("field");
+    // The bosses are painted images: once a met boss's art has loaded, draw the guide again with it.
+    if (CD.FLAT) [["house", "house"], ["minivan", "minivan"]].forEach(function (k) {
+      if (met[k[0]] && !CD.bossArtReady(k[1])) CD.loadBossArt(k[1], function () { if (state === "field") showField(back); });
+    });
   }
 
   // ---- Continue ----
@@ -399,7 +412,7 @@
     $("r-kicker").textContent = won ? R.wonKicker : R.lostKicker;
     $("r-line").textContent = line;
     $("r-score").textContent = r.score.toLocaleString();
-    const stats = [(won ? "Time " : "Got to " + TX.stages[r.stage].name + " · Time ") + fmtTime(r.runTime),
+    const stats = [(won ? "Time " : "Got to " + CD.stageText(r, r.stage).name + " · Time ") + fmtTime(r.runTime),
       "Continues " + r.continues, "Bombs " + r.bombsUsed];
     $("r-stats").textContent = stats.join(" · ") + (newBest ? " · " + R.newBest : "");
     $("r-cheats").textContent = used.length ? used.map(function (c) { return c.emoji; }).join(" ") : "";
@@ -414,7 +427,7 @@
     $("r-fine").textContent = won ? R.fine : R.fine + " " + R.lostFine;
     $("r-status").textContent = "";
     $("share-btn").textContent = canShareSheet() ? "Share ▶" : "Copy result";
-    lastResult = { won: won, score: r.score, used: used, line: line, stage: r.stage, time: r.runTime, continues: r.continues };
+    lastResult = { won: won, score: r.score, used: used, line: line, stage: r.stage, time: r.runTime, continues: r.continues, bossKind: r.bossKind };
     CD.fontsReady().then(function () {
       CD.drawShare($("share-card"), shareInfo());
     });
@@ -426,14 +439,14 @@
   function canShareSheet() { return !!navigator.share && touch; }
   function shareText() {
     const r = lastResult, emo = r.used.map(function (c) { return c.emoji; }).join("");
-    const first = r.won ? TX.share.won : TX.share.lost(TX.stages[r.stage].name);
+    const first = r.won ? (r.bossKind === "minivan" ? TX.share.wonVan : TX.share.won) : TX.share.lost(CD.stageText(r, r.stage).name);
     const second = r.score.toLocaleString() + "* " + (emo || TX.share.clean);
     return first + "\n" + second + "\n" + TX.share.legit + "\n" + SITE_URL;
   }
   function shareInfo() {
     const r = lastResult;
     return {
-      won: r.won, kicker: r.won ? TX.results.wonKicker : TX.share.lost(TX.stages[r.stage].name).replace("Cheat Day: I made", "Made"),
+      won: r.won, kicker: r.won ? TX.results.wonKicker : TX.share.lost(CD.stageText(r, r.stage).name).replace("Cheat Day: I made", "Made"),
       line: r.line, score: r.score.toLocaleString(), emoji: r.used.map(function (c) { return c.emoji; }).join(" "),
       stats: [["time", fmtTime(r.time)], ["continues", String(r.continues)], ["trophies", trophies.length + "/" + TX.trophies.length]],
       fine: TX.results.fine
@@ -542,7 +555,7 @@
     if (!run) return;
     const p = run.player;
     setText("h-score", run.score.toLocaleString());
-    setText("h-stage", TX.stages[run.stage].name);
+    setText("h-stage", CD.stageText(run, run.stage).name);
     setText("h-lives", "♥ " + Math.max(0, p.lives));
     setText("h-bombs", "Bomb " + p.bombs);
     if (hudCache.bars !== p.power) {
@@ -622,7 +635,7 @@
 
   CD.debug = {
     stage: function (n) { startRun(); run.start(n); },
-    boss: function () { CD.debug.stage(3); },
+    boss: function (kind) { startRun(); if (kind) run.bossKind = kind; run.start(3); },
     win: function () { if (run && run.boss) run.killBoss(); },
     die: function () { if (run) { const g = cheats.god; cheats.god = false; run.player.inv = 0; run.hitPlayer(); cheats.god = g; } },
     run: function () { return run; },
